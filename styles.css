@@ -1,0 +1,532 @@
+/* ------------------------------------------------------------
+   Coder ses premières CGU en HTML
+   Allure : manuel pratique imprimé, annoté au stylo bleu.
+   ------------------------------------------------------------ */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("fonts/atkinson-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* Palette */
+  --papier: #eceee7;      /* fond : papier de manuel, gris-vert froid */
+  --page: #fbfbf8;        /* surfaces de travail */
+  --encre: #1c2b33;       /* texte et filets */
+  --encre-douce: #4a5a62; /* texte secondaire */
+  --stylo: #1f3fbf;       /* annotations, balises, focus */
+  --surligneur: #ffe45c;  /* ce qu'il faut remarquer */
+  --valide: #17703f;
+  --valide-fond: #e3f1e7;
+  --correction: #b42318;
+  --correction-fond: #fbe9e6;
+
+  /* Typo */
+  --texte: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --code: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --fs-small: 0.94rem;
+  --fs-base: 1.1875rem;   /* 19px : confortable pour lire et apprendre */
+  --fs-lead: 1.3rem;
+  --fs-h1: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+
+  --filet: 1.5px solid var(--encre);
+  --rayon: 4px;
+  --largeur: 76rem;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--texte);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+h1, p, ol, figure { margin: 0; }
+
+code, kbd, textarea { font-family: var(--code); }
+
+/* ---------- Focus clavier : impossible à manquer ---------- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--stylo);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--surligneur);
+  border-radius: var(--rayon);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--encre);
+  color: var(--page);
+  border-radius: var(--rayon);
+}
+.skip-link:focus-visible { top: 1rem; }
+
+/* ---------- En-tête ---------- */
+.masthead {
+  border-bottom: var(--filet);
+  background: var(--page);
+}
+.masthead-inner {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.site-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+.chapter {
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
+}
+.chapter-num {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.55rem;
+  border: var(--filet);
+  border-radius: 999px;
+  color: var(--encre);
+  font-weight: 700;
+}
+
+/* ---------- Mise en page générale ---------- */
+.manual {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 3rem;
+}
+
+/* ---------- Consigne + figure ---------- */
+.brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 2.25rem;
+}
+
+.brief h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.9rem;
+  max-width: 16ch;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  max-width: 34em;
+  margin-bottom: 1.1rem;
+}
+
+code.tag {
+  font-size: 0.9em;
+  color: var(--stylo);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  counter-reset: etape;
+  display: grid;
+  gap: 0.45rem;
+}
+.steps li {
+  counter-increment: etape;
+  position: relative;
+  padding-left: 2.3rem;
+}
+.steps li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: var(--filet);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* La figure annotée : l'élément mémorable de la page */
+.anatomy {
+  background: var(--page);
+  border: var(--filet);
+  border-radius: var(--rayon);
+  padding: 1.25rem 1.4rem 1.1rem;
+  position: relative;
+}
+.anatomy-kicker {
+  position: absolute;
+  top: -0.8rem;
+  left: 1rem;
+  padding: 0 0.5rem;
+  background: var(--papier);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.anatomy-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.75rem 0 0.25rem;
+  font-size: clamp(1.15rem, 0.7rem + 1.6vw, 1.75rem);
+}
+.seg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.seg code {
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.seg-open code,
+.seg-close code { color: var(--stylo); }
+
+.brace {
+  display: block;
+  align-self: stretch;
+  height: 0.55rem;
+  margin: 0.35rem 0.2rem 0.3rem;
+  border: 1.5px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  color: var(--encre-douce);
+}
+.seg-open .brace,
+.seg-close .brace { color: var(--stylo); }
+
+.seg-label {
+  font-family: var(--texte);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--encre-douce);
+}
+.seg-open .seg-label,
+.seg-close .seg-label { color: var(--stylo); }
+
+mark.slash {
+  background: var(--surligneur);
+  color: var(--encre);
+  padding: 0 0.08em;
+  border-radius: 2px;
+}
+
+.anatomy-render {
+  margin: 1rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--encre);
+  background: var(--papier);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.anatomy figcaption {
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
+  line-height: 1.45;
+}
+.fig-num {
+  font-weight: 700;
+  color: var(--encre);
+}
+
+/* ---------- Atelier : code + rendu ---------- */
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "code preview"
+    "actions actions"
+    "feedback feedback"
+    "hint hint";
+  gap: 1.25rem 1.5rem;
+}
+.pane-code { grid-area: code; }
+.pane-preview { grid-area: preview; }
+.actions { grid-area: actions; }
+.feedback { grid-area: feedback; }
+.hint { grid-area: hint; }
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Onglet de classeur posé sur le bord du cadre */
+.pane-tab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.6rem;
+}
+.pane-tab label,
+.pane-label {
+  display: inline-block;
+  padding: 0.4rem 0.95rem 0.35rem;
+  border: var(--filet);
+  border-bottom: 0;
+  border-radius: var(--rayon) var(--rayon) 0 0;
+  background: var(--page);
+  font-weight: 700;
+  font-size: 1rem;
+  position: relative;
+  top: 1.5px;
+}
+
+.editor,
+.preview {
+  width: 100%;
+  min-height: 17rem;
+  border: var(--filet);
+  border-radius: 0 var(--rayon) var(--rayon) var(--rayon);
+  background: var(--page);
+}
+
+.editor {
+  display: block;
+  flex: 1;
+  resize: vertical;
+  padding: 1rem 1.1rem;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: var(--encre);
+  caret-color: var(--stylo);
+}
+.editor:focus-visible { border-radius: 0 var(--rayon) var(--rayon) var(--rayon); }
+
+.preview {
+  flex: 1;
+  background: #fff;
+}
+
+.pane-foot {
+  margin-top: 0.55rem;
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
+  line-height: 1.5;
+}
+.pane-foot.is-heading { color: var(--stylo); font-weight: 700; }
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid var(--encre-douce);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--page);
+  font-size: 0.85em;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ---------- Boutons ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0.8rem 1.4rem;
+  min-height: 3rem;
+  border-radius: var(--rayon);
+  border: 2px solid var(--encre);
+  cursor: pointer;
+  transition: transform 80ms ease, background-color 120ms ease;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--encre);
+  color: var(--page);
+}
+.btn-primary:hover { background: #2c4250; }
+
+.btn-secondary {
+  background: var(--page);
+  color: var(--encre);
+}
+.btn-secondary:hover { background: #fff; }
+
+.link-btn {
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
+  background: none;
+  border: 0;
+  padding: 0.3rem 0.2rem;
+  margin-bottom: 0.15rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--encre); }
+
+/* ---------- Retour de vérification ---------- */
+.feedback {
+  border: 2px solid currentColor;
+  border-radius: var(--rayon);
+  padding: 1rem 1.2rem;
+  max-width: 52rem;
+}
+.feedback[hidden] { display: none; }
+.feedback.is-ok {
+  color: var(--valide);
+  background: var(--valide-fond);
+}
+.feedback.is-error {
+  color: var(--correction);
+  background: var(--correction-fond);
+}
+.feedback-title {
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+.feedback-body,
+.feedback-extra { color: var(--encre); }
+.feedback-extra { margin-top: 0.5rem; font-size: var(--fs-small); }
+.feedback code,
+.hint code {
+  font-size: 0.92em;
+  font-weight: 600;
+  padding: 0 0.25em;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--stylo);
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feedback.is-fresh { animation: tampon 260ms ease-out; }
+}
+@keyframes tampon {
+  from { transform: scale(0.985); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- Indice : note dans la marge ---------- */
+.hint {
+  max-width: 52rem;
+  padding: 0.6rem 0 0.6rem 1.1rem;
+  border-left: 3px solid var(--stylo);
+}
+.hint[hidden] { display: none; }
+.hint-num {
+  font-weight: 700;
+  color: var(--stylo);
+  font-size: var(--fs-small);
+}
+.hint-text { font-style: italic; }
+
+/* ---------- Pied ---------- */
+.colophon {
+  border-top: var(--filet);
+  padding: 1.1rem 1.5rem 1.5rem;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
+}
+
+/* ---------- Téléphone et petites tablettes ---------- */
+@media (max-width: 760px) {
+  :root { --fs-base: 1.125rem; --fs-lead: 1.2rem; }
+
+  .manual { padding: 1.5rem 1rem 2.5rem; }
+  .masthead-inner { padding: 0.75rem 1rem; }
+
+  .brief {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .anatomy { padding: 1.1rem 0.8rem 1rem; }
+  .anatomy-line { font-size: clamp(0.85rem, 3.6vw, 1.15rem); }
+  .seg-label { font-size: 0.85rem; }
+  .anatomy-render { font-size: 1.45rem; }
+
+  /* Le rendu se place juste sous le code */
+  .bench {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "code"
+      "preview"
+      "actions"
+      "feedback"
+      "hint";
+    gap: 1rem;
+  }
+  .editor { min-height: 9rem; }
+  .preview { min-height: 16.5rem; }
+
+  .actions .btn { flex: 1 1 100%; }
+}
