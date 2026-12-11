@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "styles.css"
+        ],
+        "createdAt": "2026-12-11T14:54:43.416Z",
+        "reason": "Filet de séparation entre la gouttière des numéros de ligne et le code de l'éditeur : séparateur fonctionnel, pas un accent décoratif"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-11T14:54:43.426Z",
+        "reason": "Signalement porté sur la div .gouttiere : même filet de séparation de la gouttière des numéros de ligne"
+      }
+    ]
+  }
+}
