@@ -317,7 +317,9 @@ code.tag {
 .btn-small:hover { background: #fff; }
 
 /* ---------- Exemple de l'étape ---------- */
-.exemple { scroll-margin-top: 1rem; }
+/* La figure se règle sur sa propre largeur, pas sur celle de la fenêtre :
+   elle tient aussi bien dans la colonne étroite que sur toute la largeur. */
+.exemple { scroll-margin-top: 1rem; container-type: inline-size; }
 .exemple:focus { outline: none; }
 .exemple:empty { display: none; }
 /* La figure annotée : l'élément mémorable de la page */
@@ -341,15 +343,16 @@ code.tag {
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  flex-wrap: wrap;               /* dernier recours : passer à la ligne plutôt que se chevaucher */
   gap: 0.15rem;
   padding: 0.75rem 0 0.25rem;
-  font-size: clamp(1.15rem, 0.7rem + 1.6vw, 1.75rem);
+  font-size: clamp(0.8rem, 4.8cqi, 1.6rem);
 }
 .seg {
   display: flex;
+  flex: none;                    /* un morceau ne se comprime jamais sous son texte */
   flex-direction: column;
   align-items: center;
-  min-width: 0;
 }
 .seg code {
   font-weight: 600;
@@ -865,7 +868,6 @@ kbd {
 
   .anatomy { padding: 1.1rem 0.8rem 1rem; }
   .example-code { font-size: 0.88rem; }
-  .anatomy-line { font-size: clamp(0.85rem, 3.6vw, 1.15rem); }
   .seg-label { font-size: 0.85rem; }
   .anatomy-render { font-size: 1.45rem; }
   .actions-boutons .btn { flex: 1 1 100%; }
