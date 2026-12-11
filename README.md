@@ -1,7 +1,12 @@
 # Coder ses premières CGU en HTML
 
-Mini-site pédagogique pour écrire ses premières conditions générales d’utilisation en HTML, sans jamais avoir codé.
-Le contenu porte sur les règles d’un club de jeux fictif, le Club des Dés du Jeudi.
+Mini-site pédagogique pour baliser ses premières conditions générales d’utilisation en HTML, sans jamais avoir codé.
+
+Clin d’œil à une demande bien réelle : une DPO reçoit d’une équipe de développement le ticket
+« Tu peux juste les mettre en HTML ? ». Le visiteur arrive sur ce ticket (WEB-042, dans le petit
+portail d’une équipe fictive) et le traite du point de vue de la personne qui le reçoit : le texte
+des CGU est déjà validé, il reste à le baliser. Les personnages sont anonymes et les échanges
+fictifs ; l’humour reste dans le fil du ticket, les consignes et les corrections restent sobres.
 
 ## Lancer le site
 
@@ -13,12 +18,18 @@ Puis ouvrir http://localhost:8000 dans un navigateur.
 
 ## Parcours
 
-L’apprenant construit une seule page de CGU en quatre étapes cumulatives, dans une même zone de code :
+La zone de code contient d’emblée le texte du ticket, sans balise. L’apprenant le balise en
+quatre étapes cumulatives, pour obtenir un seul document :
 
-1. Le titre : `<h1>`
-2. Le club : un sous-titre `<h2>` « Objet du site » et une phrase dans `<p>`
-3. Les règles : un sous-titre « Règles du club » et une liste `<ul>` d’au moins deux `<li>`
-4. Le lien : `id="regles"` sur le titre des règles et un lien `<a href="#regles">` en haut du document
+1. Le titre : « Conditions générales d’utilisation » dans `<h1>`
+2. L’objet : « Objet du portail » dans `<h2>`, puis la phrase de présentation dans `<p>`
+3. Les règles : « Règles d’utilisation » dans `<h2>` et une liste `<ul>` d’au moins deux `<li>`
+   (formulations libres)
+4. Le lien demandé en recette : `id="regles"` sur le titre des règles et, au début du document,
+   `<a href="#regles">Aller aux règles d’utilisation</a>`
+
+Avant la dernière étape, les lignes du ticket pas encore balisées ne sont pas reprochées : seule
+la partie traitée jusqu’ici est vérifiée. Le ticket affiche le dernier échange et la mission du moment.
 
 La progression est recalculée à chaque saisie à partir du code réel : une étape validée
 puis cassée passe « à revoir ».
@@ -31,14 +42,17 @@ puis cassée passe « à revoir ».
 - Si le stockage local est bloqué, l’atelier reste utilisable et indique que la sauvegarde
   automatique est indisponible.
 - « Recommencer l’atelier » demande une confirmation, puis efface le brouillon et remet le
-  texte de départ. « Annuler » ou Échap ne changent rien.
+  texte du ticket. « Annuler » ou Échap ne changent rien.
+- Les brouillons des versions précédentes (même clé `cgu-atelier-v2`) restent récupérables :
+  un brouillon personnalisé est gardé tel quel et reste valable, même avec l’ancien texte
+  d’exemple ; un brouillon resté au texte de départ d’origine reçoit le texte complet du ticket.
 
 ## Aperçu et export
 
 - L’aperçu et le fichier exporté ne gardent que les balises enseignées (`h1`, `h2`, `p`, `ul`,
   `li`, `a`) et les attributs `id` et `href="#…"`. Le reste est retiré, et l’aperçu le signale.
 - L’aperçu est une iframe `sandbox` sans aucune autorisation : aucun script ne s’y exécute.
-  Les liens `#…` y fonctionnent pour tester le sommaire.
+  Les liens `#…` y fonctionnent pour tester le lien vers les règles.
 - Quand les quatre exercices sont réussis, « Télécharger ma page de CGU » produit `cgu.html` :
   un document autonome (doctype, `lang="fr"`, UTF-8, titre d’onglet, styles intégrés) qui
   reprend le texte de l’élève et la mention « Exemple pédagogique de CGU ».

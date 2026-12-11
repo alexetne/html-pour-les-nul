@@ -7,7 +7,15 @@
 (() => {
   "use strict";
 
-  const TEXTE_DEPART = "Conditions générales d’utilisation";
+  // Le texte validé, tel qu'il arrive dans le ticket : rien n'est encore balisé.
+  const TEXTE_TITRE = "Conditions générales d’utilisation";
+  const TEXTE_OBJET = ["Objet du portail", "Le portail permet aux membres de consulter les ressources de l’équipe."];
+  const TEXTE_REGLES = ["Règles d’utilisation", "Ne pas partager ses identifiants", "Signaler tout contenu inapproprié"];
+  const TEXTE_LIEN = "Aller aux règles d’utilisation";
+  const TEXTE_DEPART = [TEXTE_TITRE, "", ...TEXTE_OBJET, "", ...TEXTE_REGLES].join("\n");
+  // Texte de départ de la version précédente de l'atelier : un brouillon
+  // resté tel quel est remplacé par le nouveau texte du ticket.
+  const ANCIEN_DEPART = "conditions generales d'utilisation";
   const CLE_STOCKAGE = "cgu-atelier-v2";
 
   /* =========================================================
@@ -15,78 +23,79 @@
      ========================================================= */
 
   const c = (txt) => `<code class="tag">${echapper(txt)}</code>`;
+  const q = (txt) => `«&nbsp;${echapper(txt)}&nbsp;»`;
 
   const ETAPES = [
     {
       court: "Le titre",
-      titre: "Donne un titre à tes CGU",
+      titre: "Balise le titre",
+      mission: "À toi de livrer cgu.html. Commence par baliser le titre.",
       notion: `En HTML, on entoure un texte de <strong>balises</strong> pour dire au navigateur ce qu’il est. La balise ${c("<h1>")} veut dire «&nbsp;titre principal&nbsp;».`,
       consigne: [
-        `Dans «&nbsp;Ton code&nbsp;», clique juste avant le mot «&nbsp;Conditions&nbsp;» et tape ${c("<h1>")}.`,
-        `Clique juste après le mot «&nbsp;utilisation&nbsp;» et tape ${c("</h1>")}.`,
-        "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
+        `Le texte du ticket est déjà dans «&nbsp;Ton code&nbsp;». Sur la première ligne, clique juste avant le mot ${q("Conditions")} et tape ${c("<h1>")}.`,
+        `Toujours sur la première ligne, clique juste après le mot ${q("utilisation")} et tape ${c("</h1>")}.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;». Les autres lignes attendent les étapes suivantes&nbsp;: laisse-les telles quelles.",
       ],
       exemple: () => figureAnatomie(),
       indices: [
-        "Le titre principal se code avec la balise `h1`. Regarde la figure 1 : combien de balises entourent « Mon carnet de jeux », et où sont-elles placées ?",
-        "Place `<h1>` juste avant le mot « Conditions ». La deuxième balise va tout à la fin, après « utilisation » : c’est la même, avec une barre oblique en plus.",
-        "Ton code doit avoir cette forme : `<h1>` puis ton texte puis `</h1>`. Il ne te reste qu’à taper les balises autour du texte.",
+        "Le titre principal se code avec la balise `h1`. Regarde la figure 1 : combien de balises entourent « Guide d’accueil », et où sont-elles placées ?",
+        "Place `<h1>` juste avant le mot « Conditions ». La deuxième balise va à la fin de la même ligne, après « utilisation » : c’est la même, avec une barre oblique en plus.",
+        "La première ligne doit avoir cette forme : `<h1>` puis le texte du titre puis `</h1>`. Ne touche pas aux lignes du dessous.",
       ],
-      bravo: (T) => ({
-        titre: "Ton titre principal est en place.",
-        corps: "`<h1>` ouvre le titre et `</h1>` le referme : le navigateur l’affiche en grand, en haut de la page du club.",
+      bravo: () => ({
+        titre: "Le titre principal est en place.",
+        corps: "`<h1>` ouvre le titre et `</h1>` le referme : le navigateur l’affiche en grand, en tête du document.",
       }),
     },
     {
-      court: "Le club",
-      titre: "Présente le club",
+      court: "L’objet",
+      titre: "Balise l’objet du portail",
+      mission: "Le titre est livré. Balise maintenant l’objet du portail : un sous-titre, puis sa phrase.",
+      echange: "Le titre s’affiche, merci ! Pour la suite, c’est juste la même chose avec d’autres balises.",
       notion: `${c("<h2>")} crée un sous-titre, un cran sous le titre principal. ${c("<p>")} entoure un paragraphe de texte courant.`,
       consigne: [
-        "Clique sur «&nbsp;Ajouter ce texte à la fin de mon code&nbsp;» : «&nbsp;Objet du site&nbsp;» apparaît sous ton titre, avec le curseur juste devant.",
-        `Tape ${c("<h2>")}, puis clique juste après le mot «&nbsp;site&nbsp;» et tape ${c("</h2>")}.`,
-        `Appuie sur Entrée pour créer une ligne. Écris-y une phrase qui dit que le site permet de consulter les soirées jeux du club, entre ${c("<p>")} et ${c("</p>")}.`,
+        `Sur la ligne ${q(TEXTE_OBJET[0])}, tape ${c("<h2>")} tout au début et ${c("</h2>")} juste après le mot ${q("portail")}.`,
+        `Sur la ligne suivante, tape ${c("<p>")} juste avant ${q("Le portail")} et ${c("</p>")} juste après le point final.`,
         "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
       ],
-      matiere: { lignes: ["Objet du site"], ou: "fin", note: "La phrase, c’est toi qui l’écris, avec tes mots." },
+      matiere: { source: "Texte fourni dans le ticket", lignes: TEXTE_OBJET, ou: "fin", repere: "objet" },
       exemple: () =>
         figureExemple(
           2,
-          "<h2>Mes jeux préférés</h2>\n<p>Je note ici les jeux auxquels j’aime jouer le dimanche.</p>",
-          "Dans un carnet de jeux : un sous-titre, puis une phrase qui explique la rubrique."
+          "<h2>Horaires</h2>\n<p>Les bureaux sont ouverts de 9 h à 18 h.</p>",
+          "Dans un guide d’accueil : un sous-titre, puis une phrase qui explique la rubrique."
         ),
       indices: [
-        "Un sous-titre s’écrit comme le titre principal, mais avec le chiffre 2. Écris-le sur une nouvelle ligne, sous `</h1>`.",
-        "Sous `</h2>`, écris ta phrase sur une nouvelle ligne, puis entoure-la de `<p>` et `</p>`. Pense à parler des soirées jeux.",
-        "Forme attendue : `<h2>`, « Objet du site », `</h2>`, puis à la ligne `<p>`, ta phrase, `</p>`.",
+        "Un sous-titre s’écrit comme le titre principal, avec le chiffre 2 à la place du 1 : `<h2>` au début de la ligne « Objet du portail », `</h2>` à la fin.",
+        "La phrase « Le portail permet… » est un paragraphe : entoure-la de `<p>` et `</p>`, sans changer ses mots.",
+        "Forme attendue : `<h2>`, « Objet du portail », `</h2>`, puis à la ligne `<p>`, la phrase, `</p>`.",
       ],
-      bravo: () => ({
-        titre: "Le club est présenté.",
-        corps: "Le navigateur affiche « Objet du site » plus petit que le titre principal, et ta phrase en texte courant.",
+      bravo: (T) => ({
+        titre: "L’objet du portail est balisé.",
+        corps: `Le navigateur affiche « ${extrait(textOf(T.ctx.objet), 40)} » plus petit que le titre principal, et la phrase en texte courant.`,
       }),
     },
     {
       court: "Les règles",
-      titre: "Écris les règles du club",
+      titre: "Mets les règles en liste",
+      mission: "Il reste les règles d’utilisation : transforme-les en liste à puces.",
+      echange: "Top. Les règles, c’est juste une liste, ça devrait aller vite.",
       notion: `Une liste à puces se construit en deux couches&nbsp;: ${c("<ul>")} entoure toute la liste, et chaque élément est entouré de ${c("<li>")}.`,
       consigne: [
-        "Clique sur «&nbsp;Ajouter ce texte à la fin de mon code&nbsp;» : le sous-titre et deux règles apparaissent, une par ligne.",
-        `Entoure «&nbsp;Règles du club&nbsp;» de ${c("<h2>")} et ${c("</h2>")}, comme à l’étape 2.`,
+        `Entoure ${q(TEXTE_REGLES[0])} de ${c("<h2>")} et ${c("</h2>")}, comme à l’étape 2.`,
         `Entoure chaque règle de ${c("<li>")} et ${c("</li>")}, sur sa propre ligne. Tu peux reformuler une règle ou en ajouter une.`,
         `Clique au début de la première règle, tape ${c("<ul>")} puis Entrée. Clique à la fin de la dernière règle, appuie sur Entrée et tape ${c("</ul>")}.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
       ],
-      matiere: {
-        lignes: ["Règles du club", "Respecter les autres joueurs", "Ranger les jeux après la partie"],
-        ou: "fin",
-        note: "Tu peux reformuler ces règles ou en ajouter d’autres.",
-      },
+      matiere: { source: "Texte fourni dans le ticket", lignes: TEXTE_REGLES, ou: "fin", repere: "regles", note: "Tu peux reformuler ces règles ou en ajouter d’autres." },
       exemple: () =>
         figureExemple(
           3,
-          "<h2>À apporter</h2>\n<ul>\n  <li>Des dés</li>\n  <li>Un crayon</li>\n</ul>",
+          "<h2>À prévoir</h2>\n<ul>\n  <li>Un badge</li>\n  <li>Un ordinateur</li>\n</ul>",
           "Toute la liste est dans <ul>, et chaque puce dans son propre <li>."
         ),
       indices: [
-        "Commence par le sous-titre « Règles du club » : il s’écrit exactement comme « Objet du site » à l’étape 2.",
+        "Commence par le sous-titre « Règles d’utilisation » : il se balise exactement comme « Objet du portail » à l’étape 2.",
         "Entoure chaque règle de `<li>` et `</li>`. Ensuite, écris `<ul>` sur la ligne au-dessus de la première règle, et `</ul>` sous la dernière.",
         "Forme attendue : `<ul>`, puis une ligne `<li>`…`</li>` par règle, puis `</ul>`. Les `<li>` sont à l’intérieur de la liste.",
       ],
@@ -100,18 +109,20 @@
     },
     {
       court: "Le lien",
-      titre: "Relie le sommaire aux règles",
+      titre: "Ajoute le lien demandé en recette",
+      mission: "Ajoute en haut du document le lien demandé, et vérifie qu’il mène bien aux règles.",
+      echange: "Retour de recette : il manque juste un lien en haut de page vers les règles d’utilisation. Rien de bloquant.",
       notion: `Un lien s’écrit avec ${c("<a>")}. On le complète avec un <strong>attribut</strong>, une précision écrite dans la balise ouvrante sous la forme ${c('nom="valeur"')}. L’attribut ${c("href")} donne la destination du lien, l’attribut ${c("id")} donne un nom à une balise.`,
       consigne: [
-        `Repère la ligne ${c("<h2>Règles du club</h2>")}. Clique juste après ${c("<h2")}, avant le ${c(">")}, et tape un espace puis ${c('id="regles"')}. La ligne devient ${c('<h2 id="regles">Règles du club</h2>')}.`,
-        `Clique sur «&nbsp;Ajouter ce texte au début de mon code&nbsp;» : «&nbsp;Règles du club&nbsp;» apparaît tout en haut, avec le curseur devant. Tape ${c('<a href="#regles">')}, puis clique après le mot «&nbsp;club&nbsp;» et tape ${c("</a>")}.`,
-        "Clique sur «&nbsp;Vérifier mon code&nbsp;», puis sur le lien dans l’aperçu : le titre des règles doit se surligner.",
+        `Repère la ligne ${c("<h2>Règles d’utilisation</h2>")}. Clique juste après ${c("<h2")}, avant le ${c(">")}, et tape un espace puis ${c('id="regles"')}. La ligne devient ${c('<h2 id="regles">Règles d’utilisation</h2>')}.`,
+        `Place le texte du lien, ${q(TEXTE_LIEN)}, tout en haut de ton code. Tape ${c('<a href="#regles">')} juste devant, puis ${c("</a>")} juste après le mot ${q("utilisation")} de cette ligne.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;», puis sur le lien dans l’aperçu&nbsp;: le titre des règles doit se surligner.",
       ],
-      matiere: { lignes: ["Règles du club"], ou: "debut", note: "Ce texte deviendra le lien de ton sommaire." },
+      matiere: { source: "Texte fourni par la recette", lignes: [TEXTE_LIEN], ou: "debut", note: "Ce texte deviendra le lien en haut de page." },
       exemple: () => figureLien(),
       indices: [
-        "Commence par la destination : dans `<h2>` de « Règles du club », ajoute un espace puis `id=\"regles\"`, juste avant le `>`.",
-        "Tout en haut de ton code, sur une nouvelle ligne, écris un lien `<a>` dont l’attribut `href` vaut `#regles`, puis ferme-le avec `</a>`.",
+        "Commence par la destination : dans `<h2>` de « Règles d’utilisation », ajoute un espace puis `id=\"regles\"`, juste avant le `>`.",
+        "Tout en haut de ton code, entoure « Aller aux règles d’utilisation » d’un lien `<a>` dont l’attribut `href` vaut `#regles`, puis ferme-le avec `</a>`.",
         "Le mot après # dans `href` et le mot dans `id` doivent être identiques, lettre pour lettre, sans accent ni majuscule en trop.",
       ],
       bravo: (T) => ({
@@ -121,6 +132,12 @@
     },
   ];
 
+  // Dernier échange du ticket, une fois la page complète.
+  const LIVRAISON = {
+    echange: "Recette OK, on publie dès que cgu.html est joint au ticket. C’était juste ça, finalement !",
+    mission: "Ta page est prête. Télécharge cgu.html pour le joindre au ticket.",
+  };
+
   /* ---------- Figures d'exemple ---------- */
 
   function figureAnatomie() {
@@ -129,10 +146,10 @@
         <p class="anatomy-kicker">Exemple</p>
         <div class="anatomy-line">
           <span class="seg seg-open"><code>&lt;h1&gt;</code><span class="brace" aria-hidden="true"></span><span class="seg-label">ouvre</span></span>
-          <span class="seg seg-content"><code>Mon carnet de jeux</code><span class="brace" aria-hidden="true"></span><span class="seg-label">le contenu</span></span>
+          <span class="seg seg-content"><code>Guide d’accueil</code><span class="brace" aria-hidden="true"></span><span class="seg-label">le contenu</span></span>
           <span class="seg seg-close"><code>&lt;<mark class="slash">/</mark>h1&gt;</code><span class="brace" aria-hidden="true"></span><span class="seg-label">ferme</span></span>
         </div>
-        <p class="anatomy-render" aria-hidden="true">Mon carnet de jeux</p>
+        <p class="anatomy-render" aria-hidden="true">Guide d’accueil</p>
         <figcaption id="fig-legende"><span class="fig-num">Fig. 1.</span>
           La balise s’ouvre, entoure le contenu, puis se referme. La fermeture contient une barre oblique ${c("/")}.
         </figcaption>
@@ -150,15 +167,15 @@
   }
 
   function figureLien() {
-    const code = '<a href="#scores">Voir les scores</a>\n…\n<h2 id="scores">Scores</h2>';
+    const code = '<a href="#contacts">Voir les contacts</a>\n…\n<h2 id="contacts">Contacts</h2>';
     return `
       <figure class="anatomy example example-link" aria-labelledby="fig-legende">
         <p class="anatomy-kicker">Exemple</p>
         <pre class="example-code"><code>${colorer(code)}</code></pre>
         <p class="route-title">Quand on clique, le navigateur :</p>
         <ol class="route">
-          <li>lit la destination du lien, ${c("#scores")}. Le ${c("#")} veut dire «&nbsp;dans cette page&nbsp;»&nbsp;;</li>
-          <li>cherche la balise qui porte ${c('id="scores"')}&nbsp;;</li>
+          <li>lit la destination du lien, ${c("#contacts")}. Le ${c("#")} veut dire «&nbsp;dans cette page&nbsp;»&nbsp;;</li>
+          <li>cherche la balise qui porte ${c('id="contacts"')}&nbsp;;</li>
           <li>fait défiler la page jusqu’à elle.</li>
         </ol>
         <figcaption id="fig-legende"><span class="fig-num">Fig. 4.</span>
@@ -400,8 +417,21 @@
     const apres = t.text.length - t.text.replace(/\s+$/, "").length;
     return [t.start + avant, t.end - apres];
   }
-  // Textes posés directement dans le document, hors de toute balise.
-  const textesLibres = (T) => T.textes.filter((t) => t.parent === T.racine && t.text.trim());
+  // Textes posés directement dans le document, hors de toute balise,
+  // découpés ligne par ligne : chaque ligne du ticket est repérée à part.
+  function textesLibres(T) {
+    const lignes = [];
+    T.textes
+      .filter((t) => t.parent === T.racine && t.text.trim())
+      .forEach((t) => {
+        let pos = t.start;
+        t.text.split("\n").forEach((morceau) => {
+          if (morceau.trim()) lignes.push({ type: "text", text: morceau, start: pos, end: pos + morceau.length, parent: t.parent });
+          pos += morceau.length + 1;
+        });
+      });
+    return lignes;
+  }
 
   // Cherche où se trouve un texte attendu (dans une balise ou hors balise).
   function trouverTexte(T, aiguille, exclure) {
@@ -495,7 +525,8 @@
     const e = el.err;
     const L = ligne(T, el.start);
     const tag = el.raw || ouv(el.name);
-    const contenu = extrait(textOf(el), 34);
+    // Une balise restée ouverte avale les lignes suivantes : on cite sa première ligne.
+    const contenu = extrait(textOf(el).split("\n").find((x) => x.trim()) || "", 40);
     switch (e.type) {
       case "inconnue": {
         const n = el.name;
@@ -581,7 +612,7 @@
     if (TITRES.has(el.name)) {
       const corps =
         voulu === "h1"
-          ? `Le chiffre donne le niveau du titre. \`<h1>\` est le titre principal de la page : il n’y en a qu’un, et il s’affiche en plus grand. \`${ouv(el.name)}\` annonce une partie de la page, comme « Objet du site » à l’étape suivante. Remplace ${el.name} par h1 dans les deux balises, \`${ouv(el.name)}\` et \`${ferm(el.name)}\`.`
+          ? `Le chiffre donne le niveau du titre. \`<h1>\` est le titre principal de la page : il n’y en a qu’un, et il s’affiche en plus grand. \`${ouv(el.name)}\` annonce une partie de la page, comme « Objet du portail » à l’étape suivante. Remplace ${el.name} par h1 dans les deux balises, \`${ouv(el.name)}\` et \`${ferm(el.name)}\`.`
           : el.name === "h1"
           ? "`<h1>` est réservé au titre principal, et il n’y en a qu’un par page. Pour un sous-titre, utilise `<h2>`."
           : `\`${ouv(el.name)}\` est un niveau de titre plus petit. Pour ce sous-titre, utilise \`<h2>\`.`;
@@ -620,14 +651,14 @@
     const h1s = parNom(T, "h1");
     if (!h1s.length) {
       if (!T.src.trim()) {
-        return rate("La zone de code est vide.", `Écris le texte \`${TEXTE_DEPART}\`, puis entoure-le de \`<h1>\` et \`</h1>\`.`);
+        return rate("La zone de code est vide.", `Écris le titre \`${TEXTE_TITRE}\`, puis entoure-le de \`<h1>\` et \`</h1>\`. Pour retrouver tout le texte du ticket, utilise « Recommencer l’atelier ».`);
       }
       const trouve = trouverTexte(T, "conditions", (e) => e.name === "a");
       if (T.src.indexOf("<") === -1 && T.src.indexOf(">") === -1) {
         return rate("Pas encore de balise.", "Pour l’instant, c’est du texte simple. Ajoute `<h1>` tout au début, avant le premier mot.", [0, 0]);
       }
       if (trouve) return messagePlacement(T, trouve, extrait(textOf(trouve.el || trouve.texte), 40), "h1");
-      return rate("Ta page n’a pas encore de titre principal.", `Écris \`${TEXTE_DEPART}\` en haut de ton code et entoure-le de \`<h1>\` et \`</h1>\`.`);
+      return rate("Ta page n’a pas encore de titre principal.", `Écris \`${TEXTE_TITRE}\` en haut de ton code et entoure-le de \`<h1>\` et \`</h1>\`.`);
     }
     const h1 = h1s[0];
     const e = siErreur(T, h1);
@@ -653,8 +684,10 @@
     const avant = freres[idx - 1];
     const apres = freres[idx + 1];
     if (avant && avant.type === "text" && avant.text.split("\n").pop().trim()) {
-      const morceau = avant.text.split("\n").pop().trim();
-      const [s, f] = plageTexte(avant);
+      const brut = avant.text.split("\n").pop();
+      const morceau = brut.trim();
+      const s = avant.end - brut.length + (brut.length - brut.trimStart().length);
+      const f = avant.end - (brut.length - brut.trimEnd().length);
       return rate(
         `Ligne ${ligne(T, h1.start)} : « ${extrait(morceau, 30)} » est resté avant le titre.`,
         "Ce texte est en dehors de `<h1>`. Déplace `<h1>` tout au début du titre pour l’entourer en entier.",
@@ -662,8 +695,10 @@
       );
     }
     if (apres && apres.type === "text" && apres.text.split("\n")[0].trim()) {
-      const morceau = apres.text.split("\n")[0].trim();
-      const [s, f] = plageTexte(apres);
+      const brut = apres.text.split("\n")[0];
+      const morceau = brut.trim();
+      const s = apres.start + (brut.length - brut.trimStart().length);
+      const f = apres.start + brut.trimEnd().length;
       return rate(
         `Ligne ${ligne(T, h1.end)} : « ${extrait(morceau, 30)} » est resté après le titre.`,
         "Ce texte est en dehors de `<h1>`. Déplace `</h1>` tout à la fin du titre.",
@@ -697,26 +732,26 @@
     const h1 = parNom(T, "h1")[0];
     const objet = T.elements.find(estObjet);
     if (!objet) {
-      const trouve = trouverTexte(T, "objet du site", (e) => e.name === "a") || trouverTexte(T, "objet", (e) => e.name === "a");
-      if (trouve) return messagePlacement(T, trouve, "Objet du site", "h2");
+      const trouve = trouverTexte(T, TEXTE_OBJET[0], (e) => e.name === "a") || trouverTexte(T, "objet", (e) => e.name === "a");
+      if (trouve) return messagePlacement(T, trouve, extrait(textOf(trouve.el || trouve.texte), 40), "h2");
       const autre = parNom(T, "h2").find((h) => !estRegles(h));
       if (autre && !textOf(autre).trim()) {
         return rate(
           `Ligne ${ligne(T, autre.start)} : ce sous-titre est vide.`,
-          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Objet du site » entre les deux balises.",
+          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Objet du portail » entre les deux balises.",
           [autre.start, autre.end]
         );
       }
       if (autre) {
         return rate(
-          `Ligne ${ligne(T, autre.start)} : ce sous-titre ne présente pas le club.`,
-          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Objet du site ».`,
+          `Ligne ${ligne(T, autre.start)} : ce sous-titre n’annonce pas l’objet du portail.`,
+          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Objet du portail ».`,
           [autre.start, autre.end]
         );
       }
       return rate(
-        "Il manque le sous-titre « Objet du site ».",
-        "Sous ton titre principal, écris « Objet du site » sur une nouvelle ligne et entoure-le de `<h2>` et `</h2>`.",
+        "Il manque le sous-titre « Objet du portail ».",
+        "Sous ton titre principal, écris « Objet du portail » sur une nouvelle ligne et entoure-le de `<h2>` et `</h2>`. Le texte est rappelé dans la consigne.",
         h1 ? [h1.end, h1.end] : null
       );
     }
@@ -725,14 +760,14 @@
     if (h1 && objet.start < h1.start) {
       return rate(
         `Ligne ${ligne(T, objet.start)} : le sous-titre est au-dessus du titre principal.`,
-        "Déplace « Objet du site » sous la ligne `<h1>`.",
+        `Déplace « ${extrait(textOf(objet), 30)} » sous la ligne \`<h1>\`.`,
         [objet.start, objet.end]
       );
     }
     if (normaliser(textOf(objet)).split(" ").length > 6) {
       return rate(
         `Ligne ${ligne(T, objet.start)} : ta phrase est dans le sous-titre.`,
-        "Ferme le sous-titre avec `</h2>` juste après « Objet du site », puis mets ta phrase dans `<p>` et `</p>`.",
+        "Ferme le sous-titre avec `</h2>` juste après « Objet du portail », puis mets la phrase dans `<p>` et `</p>`.",
         [objet.start, objet.end]
       );
     }
@@ -743,8 +778,8 @@
       if (libre) {
         const [s, f] = plageTexte(libre);
         return rate(
-          `Ligne ${ligne(T, s)} : ta phrase n’est dans aucune balise.`,
-          `« ${extrait(libre.text, 40)} » doit être entourée de \`<p>\` et \`</p>\`.`,
+          `Ligne ${ligne(T, s)} : la phrase n’est dans aucune balise.`,
+          `« ${extrait(libre.text, 40)} » doit être entourée de \`<p>\` et \`</p>\` : tape \`<p>\` juste avant et \`</p>\` juste après le point final.`,
           [s, f]
         );
       }
@@ -752,13 +787,13 @@
       if (ailleurs && ailleurs.start < objet.start) {
         return rate(
           `Ligne ${ligne(T, ailleurs.start)} : ton paragraphe est au-dessus du sous-titre.`,
-          "Place la ligne `<p>` juste sous « Objet du site » : la phrase explique ce sous-titre.",
+          `Place la ligne \`<p>\` juste sous « ${extrait(textOf(objet), 30)} » : la phrase explique ce sous-titre.`,
           [ailleurs.start, ailleurs.end]
         );
       }
       return rate(
-        "Il manque la phrase qui présente le club.",
-        "Sous « Objet du site », écris une phrase qui dit à quoi sert le site, entourée de `<p>` et `</p>`.",
+        "Il manque la phrase qui décrit le portail.",
+        `Sous « ${extrait(textOf(objet), 30)} », écris la phrase du ticket, « ${TEXTE_OBJET[1]} », entourée de \`<p>\` et \`</p>\`.`,
         [objet.end, objet.end]
       );
     }
@@ -769,14 +804,7 @@
     if (texte.split(" ").filter((m) => /[a-zà-ÿ]/i.test(m)).length < 4) {
       return rate(
         `Ligne ${L} : ton paragraphe est très court.`,
-        `« ${extrait(texte, 30) || "…"} » : écris une phrase complète qui explique à quoi sert le site.`,
-        [p.start, p.end]
-      );
-    }
-    if (!/soiree|jeu|partie|ludique/.test(normaliser(texte))) {
-      return rate(
-        `Ligne ${L} : ta phrase ne parle pas encore des soirées jeux.`,
-        "Explique, avec tes mots, que le site permet de consulter les soirées jeux du club.",
+        `« ${extrait(texte, 30) || "…"} » : il faut une phrase complète qui explique à quoi sert le portail, comme celle du ticket.`,
         [p.start, p.end]
       );
     }
@@ -797,26 +825,27 @@
     const regles = T.elements.find(estRegles);
     const objet = T.elements.find(estObjet);
     if (!regles) {
-      const trouve = trouverTexte(T, "regles du club", (e) => e.name === "a" || e.name === "li" || e.name === "ul");
-      if (trouve) return messagePlacement(T, trouve, "Règles du club", "h2");
+      const exclure = (e) => e.name === "a" || e.name === "li" || e.name === "ul";
+      const trouve = trouverTexte(T, TEXTE_REGLES[0], exclure) || trouverTexte(T, "regles", exclure);
+      if (trouve) return messagePlacement(T, trouve, extrait(textOf(trouve.el || trouve.texte), 40), "h2");
       const autre = parNom(T, "h2").find((h) => h !== objet);
       if (autre && !textOf(autre).trim()) {
         return rate(
           `Ligne ${ligne(T, autre.start)} : ce sous-titre est vide.`,
-          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Règles du club » entre les deux balises.",
+          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Règles d’utilisation » entre les deux balises.",
           [autre.start, autre.end]
         );
       }
       if (autre) {
         return rate(
           `Ligne ${ligne(T, autre.start)} : ce sous-titre n’annonce pas les règles.`,
-          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Règles du club ».`,
+          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Règles d’utilisation ».`,
           [autre.start, autre.end]
         );
       }
       return rate(
-        "Il manque le sous-titre « Règles du club ».",
-        "Sous ta présentation, écris « Règles du club » sur une nouvelle ligne, entouré de `<h2>` et `</h2>`."
+        "Il manque le sous-titre « Règles d’utilisation ».",
+        "Sous l’objet du portail, écris « Règles d’utilisation » sur une nouvelle ligne, entouré de `<h2>` et `</h2>`. Le texte est rappelé dans la consigne."
       );
     }
     const e = siErreur(T, regles);
@@ -824,8 +853,8 @@
     const repere = T.elements.find((x) => x.name === "p" && objet && x.start > objet.start) || objet;
     if (repere && regles.start < repere.start) {
       return rate(
-        `Ligne ${ligne(T, regles.start)} : les règles sont au-dessus de la présentation du club.`,
-        "Déplace « Règles du club » et sa liste sous ton paragraphe.",
+        `Ligne ${ligne(T, regles.start)} : les règles sont au-dessus de l’objet du portail.`,
+        `Déplace « ${extrait(textOf(regles), 30)} » et sa liste sous le paragraphe de l’objet.`,
         [regles.start, regles.end]
       );
     }
@@ -866,21 +895,21 @@
       const avant = T.elements.find((x) => x.name === "ul");
       if (avant) {
         return rate(
-          `Ligne ${ligne(T, avant.start)} : ta liste est au-dessus de « Règles du club ».`,
+          `Ligne ${ligne(T, avant.start)} : ta liste est au-dessus de « ${extrait(textOf(regles), 30)} ».`,
           "Déplace toute la liste, de `<ul>` à `</ul>`, juste sous le sous-titre.",
           [avant.start, avant.end]
         );
       }
       return rate(
         "Il manque la liste des règles.",
-        "Sous « Règles du club », écris au moins deux règles dans `<li>`, toutes entourées de `<ul>` et `</ul>`.",
+        `Sous « ${extrait(textOf(regles), 30)} », écris au moins deux règles dans \`<li>\`, toutes entourées de \`<ul>\` et \`</ul>\`.`,
         [regles.end, regles.end]
       );
     }
     if (liste.name === "ol") {
       return rate(
         `Ligne ${ligne(T, liste.start)} : \`<ol>\` crée une liste numérotée.`,
-        "Les règles du club n’ont pas d’ordre : utilise une liste à puces, `<ul>` et `</ul>`.",
+        "Ces règles n’ont pas d’ordre : utilise une liste à puces, `<ul>` et `</ul>`.",
         [liste.start, liste.openEnd]
       );
     }
@@ -918,14 +947,16 @@
       return rate(`Ligne ${ligne(T, vide.start)} : cette règle est vide.`, "Écris une règle entre `<li>` et `</li>`, ou retire cette ligne.", [vide.start, vide.end]);
     }
     T.ctx.regles = regles;
+    T.ctx.liste = liste;
     T.ctx.lis = lis;
     return null;
   }
 
   function verifierEtape4(T) {
     const regles = T.elements.find(estRegles);
-    if (!regles) return rate("Il manque le titre « Règles du club ».", "Termine d’abord l’étape 3 : le lien a besoin de ce titre comme destination.");
+    if (!regles) return rate("Il manque le titre « Règles d’utilisation ».", "Termine d’abord l’étape 3 : le lien a besoin de ce titre comme destination.");
     T.ctx.regles = regles;
+    const nomRegles = extrait(textOf(regles), 40);
     const liens = parNom(T, "a");
     const lien = liens.find((a) => a.attrs.href != null) || liens[0] || null;
     const idTitre = regles.attrs.id;
@@ -937,15 +968,15 @@
       if (ailleurs) {
         return rate(
           `Ligne ${ligne(T, ailleurs.start)} : \`id="${ailleurs.attrs.id}"\` est posé sur \`${ouv(ailleurs.name)}\`.`,
-          `Déplace-le dans la balise ouvrante du titre « Règles du club », ligne ${L} : \`<h2 id="regles">\`.`,
+          `Déplace-le dans la balise ouvrante du titre « ${nomRegles} », ligne ${L} : \`<h2 id="regles">\`.`,
           [ailleurs.start, ailleurs.openEnd]
         );
       }
       if (lien && lien.attrs.href && lien.attrs.href.startsWith("#")) {
         const cherche = lien.attrs.href.slice(1);
         return rate(
-          `Ton lien cherche ${cherche}.`,
-          `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « Règles du club », ligne ${L}.`,
+          `Ton lien cherche #${cherche}.`,
+          `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « ${nomRegles} », ligne ${L}.`,
           [regles.start, regles.openEnd]
         );
       }
@@ -953,7 +984,7 @@
         return rate(`Ligne ${L} : l’attribut \`id\` n’a pas de valeur.`, "Écris le nom entre guillemets : `<h2 id=\"regles\">`.", [regles.start, regles.openEnd]);
       }
       return rate(
-        `Ligne ${L} : le titre « Règles du club » n’a pas encore d’identifiant.`,
+        `Ligne ${L} : le titre « ${nomRegles} » n’a pas encore d’identifiant.`,
         "Dans sa balise ouvrante, ajoute un espace puis `id=\"regles\"`, juste avant le `>` : `<h2 id=\"regles\">`.",
         [regles.start, regles.openEnd]
       );
@@ -969,7 +1000,7 @@
     // Le lien.
     if (!lien) {
       const premierH2 = parNom(T, "h2")[0];
-      const libre = textesLibres(T).find((t) => normaliser(t.text).includes("regles") && (!premierH2 || t.start < premierH2.start));
+      const libre = textesLibres(T).find((t) => !premierH2 || t.start < premierH2.start);
       if (libre) {
         const [s, f] = plageTexte(libre);
         return rate(
@@ -979,8 +1010,8 @@
         );
       }
       return rate(
-        "Il manque le lien du sommaire.",
-        `Tout en haut de ton code, écris \`<a href="#${idTitre}">Règles du club</a>\`.`,
+        "Il manque le lien vers les règles.",
+        `Tout en haut de ton code, écris \`<a href="#${idTitre}">${TEXTE_LIEN}</a>\`. Le texte du lien est rappelé dans la consigne.`,
         [0, 0]
       );
     }
@@ -1026,7 +1057,7 @@
       const autre = T.elements.find((x) => x.attrs.id === cherche);
       if (!autre) {
         return rate(
-          `Ton lien cherche ${cherche}, mais le titre s’appelle ${idTitre}.`,
+          `Ton lien cherche #${cherche}, mais le titre porte id="${idTitre}".`,
           `Ligne ${LL}, \`href="${href}"\` ; ligne ${L}, \`id="${idTitre}"\`. ${pourquoi}`,
           [lien.start, lien.openEnd]
         );
@@ -1044,8 +1075,8 @@
     }
     if (!lienDom || !cible) {
       return rate(
-        `Ton lien cherche ${cherche}.`,
-        `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « Règles du club », ligne ${L}.`,
+        `Ton lien cherche #${cherche}.`,
+        `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « ${nomRegles} », ligne ${L}.`,
         [regles.start, regles.openEnd]
       );
     }
@@ -1054,14 +1085,14 @@
       const Ld = doublon ? ligne(T, doublon.start) : "?";
       return rate(
         `Ton lien mène à « ${extrait(cible.textContent, 30)} », pas aux règles.`,
-        `Le navigateur s’arrête à la première balise qui porte \`id="${cherche}"\` : \`${ouv(cible.tagName.toLowerCase())}\`, ligne ${Ld}. Un identifiant doit être unique : garde-le seulement sur le titre « Règles du club ».`,
+        `Le navigateur s’arrête à la première balise qui porte \`id="${cherche}"\` : \`${ouv(cible.tagName.toLowerCase())}\`, ligne ${Ld}. Un identifiant doit être unique : garde-le seulement sur le titre « ${nomRegles} ».`,
         doublon ? [doublon.start, doublon.openEnd] : null
       );
     }
     if (!textOf(lien).trim()) {
       return rate(
         `Ligne ${LL} : ton lien n’a pas de texte.`,
-        `Sans texte, le visiteur ne voit rien sur quoi cliquer. Écris « Règles du club » entre \`<a href="${href}">\` et \`</a>\`.`,
+        `Sans texte, le visiteur ne voit rien sur quoi cliquer. Écris « ${TEXTE_LIEN} » entre \`<a href="${href}">\` et \`</a>\`.`,
         [lien.start, lien.end]
       );
     }
@@ -1069,7 +1100,7 @@
     if (premierH2 && lien.start > premierH2.start) {
       return rate(
         `Ligne ${LL} : ton lien est placé trop bas.`,
-        `Un sommaire se place en haut du document. Remonte la ligne \`<a href="${href}">\` au-dessus de « ${extrait(textOf(premierH2), 24)} », par exemple tout en haut.`,
+        `La recette demande ce lien en haut de page. Remonte la ligne \`<a href="${href}">\` au-dessus de « ${extrait(textOf(premierH2), 24)} », par exemple tout en haut.`,
         [lien.start, lien.end]
       );
     }
@@ -1095,7 +1126,10 @@
     }
     const reste = T.elements.find((el) => el.err);
     if (reste) return { res: messageElement(T, reste), T };
-    const libre = textesLibres(T)[0];
+    // Avant la dernière étape, la suite du ticket n'est pas encore balisée :
+    // seul le texte situé avant la fin de l'étape en cours compte.
+    const frontiere = etape < ETAPES.length - 1 ? [T.ctx.h1, T.ctx.p, T.ctx.liste][etape] : null;
+    const libre = textesLibres(T).find((t) => !frontiere || t.start < frontiere.end);
     if (libre) {
       const [s, f] = plageTexte(libre);
       return {
@@ -1165,7 +1199,11 @@
     if (!s || typeof s !== "object" || typeof s.code !== "string") return false;
     const entier = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
     const e = etatInitial();
-    e.code = s.code;
+    // Un brouillon jamais modifié de l'ancienne version reprend le texte du ticket ;
+    // un brouillon personnalisé est gardé tel quel, même avec l'ancien thème.
+    departMisAJour = normaliser(s.code) === ANCIEN_DEPART;
+    e.code = departMisAJour ? TEXTE_DEPART : s.code;
+    ancienTheme = /\b(club|soirees?|jeux|joueurs)\b/.test(normaliser(e.code));
     e.atteinte = entier(s.atteinte, ETAPES.length - 1);
     e.active = Math.min(entier(s.active, ETAPES.length - 1), e.atteinte);
     e.validees = ETAPES.map((_, i) => Array.isArray(s.validees) && s.validees[i] === true);
@@ -1195,13 +1233,20 @@
   }
 
   let etatSauvegarde = "";
+  let ancienTheme = false;
+  let departMisAJour = false;
   function afficherSauvegarde(quoi, n) {
     const el = $("sauvegarde");
     etatSauvegarde = quoi;
     el.className = "save-state" + (quoi === "indispo" ? " is-warning" : "");
     const textes = {
       ok: "Brouillon enregistré dans ce navigateur. Tu peux fermer l’onglet et reprendre plus tard.",
-      restaure: `Brouillon retrouvé : tu reprends là où tu en étais, avec ${n} exercice${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur 4.`,
+      restaure:
+        `Brouillon retrouvé : tu reprends là où tu en étais, avec ${n} exercice${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur 4.` +
+        (departMisAJour ? " La zone de code contient maintenant tout le texte du ticket WEB-042, prêt à baliser." : "") +
+        (ancienTheme
+          ? " Il reprend le texte d’une version précédente de l’atelier et reste valable tel quel. Pour repartir du texte du ticket, choisis « Recommencer l’atelier »."
+          : ""),
       recommence: "Atelier recommencé : le brouillon précédent est effacé.",
       indispo: "Sauvegarde automatique indisponible dans ce navigateur. L’atelier fonctionne, mais ton code sera perdu si tu fermes l’onglet.",
     };
@@ -1265,6 +1310,17 @@
     $("progression").textContent =
       `${n} étape${n > 1 ? "s" : ""} validée${n > 1 ? "s" : ""} sur 4` + (revoir ? `, ${revoir} à revoir` : "");
     $("btn-download").hidden = !pageComplete;
+    afficherTicket();
+  }
+
+  // Le ticket suit la progression : dernier échange et mission du moment.
+  function afficherTicket() {
+    const e = pageComplete ? LIVRAISON : ETAPES[etat.active];
+    $("mission").textContent = e.mission;
+    $("ticket-echange").hidden = !e.echange;
+    $("ticket-echange-texte").textContent = e.echange ? `« ${e.echange} »` : "";
+    const n = reussites.filter(Boolean).length;
+    $("ticket-statut").textContent = pageComplete ? "Prêt à livrer" : n || etat.active ? "En cours" : "À faire";
   }
 
   function afficherConsigne() {
@@ -1274,21 +1330,41 @@
     $("etape-consigne").innerHTML = e.consigne.map((x) => `<li>${x}</li>`).join("");
     $("etape-exemple").innerHTML = e.exemple();
 
+    afficherMatiere();
+    afficherIndice();
+  }
+
+  // Le texte fourni : déjà dans le code (on le dit), ou absent (on propose de l'ajouter).
+  function afficherMatiere() {
+    const e = ETAPES[etat.active];
     const m = $("etape-matiere");
     if (e.matiere) {
+      const code = normaliser(etat.code);
+      const present = code.includes(normaliser(e.matiere.lignes[0]));
+      // Un brouillon plus ancien peut contenir sa propre version de ce texte.
+      const proche = !present && e.matiere.repere && code.includes(e.matiere.repere);
       const ou = e.matiere.ou === "debut" ? "au début de mon code" : "à la fin de mon code";
+      const etatHtml = present
+        ? `<p class="matiere-note">Ce texte est déjà dans ton code : il ne te reste qu’à ajouter les balises.</p>`
+        : (proche
+            ? `<p class="matiere-note">Ton code contient déjà ta propre version de ce passage : tu peux la baliser telle quelle, ou ajouter le texte du ticket.</p>`
+            : `<p class="matiere-note">Ce texte n’est pas encore dans ton code.</p>`) +
+          `<button type="button" class="btn btn-small" id="btn-matiere">Ajouter ce texte ${ou}</button>`;
+      const cle = (present ? "1" : proche ? "2" : "0") + etat.active;
+      if (m.dataset.cle === cle && !m.hidden) return;
+      m.dataset.cle = cle;
       m.hidden = false;
       m.innerHTML =
-        `<p class="matiere-titre">Texte à reprendre</p>` +
+        `<p class="matiere-titre">${e.matiere.source}</p>` +
         `<pre class="matiere-texte">${echapper(e.matiere.lignes.join("\n"))}</pre>` +
-        `<p class="matiere-note">${e.matiere.note}</p>` +
-        `<button type="button" class="btn btn-small" id="btn-matiere">Ajouter ce texte ${ou}</button>`;
-      $("btn-matiere").addEventListener("click", () => insererMatiere(e.matiere));
+        (e.matiere.note ? `<p class="matiere-note">${e.matiere.note}</p>` : "") +
+        etatHtml;
+      if (!present) $("btn-matiere").addEventListener("click", () => insererMatiere(e.matiere));
     } else {
+      m.dataset.cle = "";
       m.hidden = true;
       m.textContent = "";
     }
-    afficherIndice();
   }
 
   function insererMatiere(mat) {
@@ -1370,9 +1446,9 @@
     "html{font-family:Georgia,'Times New Roman',serif;color:#222;background:#fff;scroll-padding-top:12px}",
     "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
     "body{margin:0;padding:1rem 1.4rem 1.4rem;line-height:1.5;font-size:17px}",
-    ".club{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid #e3e3e3;font:600 13px/1.2 system-ui,sans-serif;color:#555}",
-    ".club span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2b4a8b;color:#fff;font-size:13px}",
-    ".club em{margin-left:auto;font-weight:400;color:#9a9a9a}",
+    ".portail{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid #e3e3e3;font:600 13px/1.2 system-ui,sans-serif;color:#555}",
+    ".portail span{display:inline-block;width:10px;height:10px;border-radius:2px;background:#2b4a8b}",
+    ".portail em{margin-left:auto;font-weight:400;color:#9a9a9a}",
     "h1{font-size:1.9em;line-height:1.15;margin:.3em 0 .5em}",
     "h2{font-size:1.3em;line-height:1.2;margin:1.2em 0 .4em}",
     "p{margin:.4em 0}",
@@ -1394,7 +1470,7 @@
       "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">" +
       '<base href="about:srcdoc">' +
       "<style>" + STYLE_APERCU + "</style></head><body>" +
-      '<p class="club"><span aria-hidden="true">⚃</span>Club des Dés du Jeudi<em>Exemple pédagogique de CGU</em></p>' +
+      '<p class="portail"><span aria-hidden="true"></span>Portail de l’équipe<em>Exemple pédagogique de CGU</em></p>' +
       htmlPropre +
       '<div class="suite" aria-hidden="true"></div>' +
       "</body></html>"
@@ -1455,7 +1531,7 @@
       border: 1px solid #dcdcd4;
       border-radius: 6px;
     }
-    .club {
+    .portail {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -1466,7 +1542,7 @@
       font: 600 0.9rem/1.3 system-ui, sans-serif;
       color: #555;
     }
-    .club p { margin: 0; }
+    .portail p { margin: 0; }
     .mention { font-weight: 400; font-style: italic; color: #777; }
     h1 { font-size: 2rem; line-height: 1.15; margin: 0.4em 0 0.6em; }
     h2 { font-size: 1.35rem; line-height: 1.25; margin: 1.6em 0 0.5em; }
@@ -1484,27 +1560,27 @@
   function genererPage(code) {
     const net = nettoyer(code);
     const h1 = net.corps.querySelector("h1");
-    const titre = h1 && h1.textContent.trim() ? propre(h1.textContent) : TEXTE_DEPART;
+    const titre = h1 && h1.textContent.trim() ? propre(h1.textContent) : TEXTE_TITRE;
     const contenu = net.html.trim().replace(/\n/g, "\n    ").replace(/[ \t]+$/gm, "");
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${echapper(titre)} – Club des Dés du Jeudi</title>
+  <title>${echapper(titre)} – Portail de l’équipe</title>
   <style>${STYLE_EXPORT}
   </style>
 </head>
 <body>
   <main class="page">
-    <header class="club">
-      <p>Club des Dés du Jeudi</p>
+    <header class="portail">
+      <p>Portail de l’équipe</p>
       <p class="mention">Exemple pédagogique de CGU</p>
     </header>
     ${contenu}
   </main>
   <footer>
-    <p>Exemple pédagogique de CGU, écrit dans l’atelier « Coder ses premières CGU en HTML ». Le Club des Dés du Jeudi est un club imaginaire.</p>
+    <p>Exemple pédagogique de CGU, écrit dans l’atelier « Coder ses premières CGU en HTML ». Le portail et son équipe sont fictifs.</p>
   </footer>
 </body>
 </html>
@@ -1530,7 +1606,7 @@
     afficherRetour({
       ok: true,
       titre: "Ta page cgu.html est téléchargée.",
-      corps: "Tu la trouveras dans ton dossier de téléchargements. Ouvre-la avec un double clic : elle s’affiche dans ton navigateur, avec un sommaire qui fonctionne.",
+      corps: "Tu la trouveras dans ton dossier de téléchargements. Ouvre-la avec un double clic : elle s’affiche dans ton navigateur, et le lien vers les règles fonctionne. Il ne reste qu’à la joindre au ticket WEB-042.",
     });
   }
 
@@ -1564,6 +1640,7 @@
     apercuEtat.textContent = decrire(nettoyer(etat.code));
     sauver();
     afficherEtapes();
+    afficherMatiere();
   }
 
   /* ---------- Retour de vérification ---------- */

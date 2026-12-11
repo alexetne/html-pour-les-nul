@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coder ses premières CGU en HTML</title>
-  <meta name="description" content="Un atelier pas à pas pour écrire ses premières conditions générales d’utilisation en HTML, sans jamais avoir codé.">
+  <title>WEB-042 · Mettre les CGU en HTML</title>
+  <meta name="description" content="Coder ses premières CGU en HTML : un ticket fictif, un texte déjà validé, et quatre étapes pour le baliser soi-même, sans jamais avoir codé.">
   <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -14,27 +14,42 @@
 
   <header class="masthead">
     <div class="masthead-inner">
-      <p class="site-title">Coder ses premières CGU en HTML</p>
+      <p class="site-title">Portail de l’équipe <span class="site-section">· Tickets</span></p>
       <p class="progress" id="progression" aria-live="polite">0 étape validée sur 4</p>
     </div>
   </header>
 
   <main class="manual">
-    <nav class="stepper" aria-label="Étapes de l’atelier">
-      <ol id="etapes"></ol>
-    </nav>
+    <div class="atelier">
+      <section class="ticket" aria-labelledby="ticket-titre">
+        <p class="ticket-ref"><span class="ticket-id">WEB-042</span> · Demande de l’équipe dev</p>
+        <h1 id="ticket-titre">«&nbsp;Tu peux juste les mettre en HTML&nbsp;?&nbsp;»</h1>
+        <p class="ticket-statut">Assigné à toi · <span id="ticket-statut">À faire</span></p>
+        <div class="ticket-fil">
+          <div class="message">
+            <p class="message-auteur">Équipe dev</p>
+            <p class="message-texte">«&nbsp;Salut&nbsp;! Le texte des CGU est validé. Il reste juste à le mettre en HTML pour qu’on puisse le publier. Merci&nbsp;!&nbsp;»</p>
+          </div>
+          <div class="message message-suite" id="ticket-echange" hidden>
+            <p class="message-auteur">Équipe dev <span class="message-quand">· nouveau commentaire</span></p>
+            <p class="message-texte" id="ticket-echange-texte"></p>
+          </div>
+        </div>
+        <p class="mission"><span class="mission-label">Ta mission</span> <span id="mission">À toi de livrer cgu.html. Commence par baliser le titre.</span></p>
+      </section>
 
-    <section class="brief" id="consigne" aria-labelledby="etape-titre" tabindex="-1">
-      <div class="brief-text">
-        <h1 id="etape-titre"></h1>
+      <nav class="stepper" aria-label="Étapes de l’atelier">
+        <ol id="etapes"></ol>
+      </nav>
+
+      <section class="brief" id="consigne" aria-labelledby="etape-titre" tabindex="-1">
+        <h2 id="etape-titre"></h2>
         <p class="lead" id="etape-notion"></p>
         <ol class="steps" id="etape-consigne"></ol>
         <div class="matiere" id="etape-matiere" hidden></div>
-      </div>
-      <div id="etape-exemple"></div>
-    </section>
+        <p class="vers-exemple"><a href="#etape-exemple" id="lien-exemple">Voir l’exemple, sous les boutons</a></p>
+      </section>
 
-    <section class="bench" aria-label="Atelier">
       <div class="pane pane-code">
         <div class="pane-tab">
           <label for="editeur">Ton code</label>
@@ -70,15 +85,17 @@
         <p class="hint-num" id="indice-num"></p>
         <p class="hint-text" id="indice-texte"></p>
       </aside>
-    </section>
+
+      <div class="exemple" id="etape-exemple" tabindex="-1"></div>
+    </div>
   </main>
 
   <dialog class="confirm" id="dialogue-reset" aria-labelledby="reset-titre" aria-describedby="reset-texte">
     <form method="dialog">
       <h2 id="reset-titre">Recommencer l’atelier&nbsp;?</h2>
       <p id="reset-texte">
-        Ton code et ta progression seront effacés de ce navigateur. La zone de code reviendra au texte de départ,
-        «&nbsp;Conditions générales d’utilisation&nbsp;». Ce choix est définitif.
+        Ton code et ta progression seront effacés de ce navigateur. La zone de code reviendra au texte du ticket WEB-042,
+        sans aucune balise. Ce choix est définitif.
       </p>
       <div class="confirm-actions">
         <button type="submit" value="annuler" class="btn btn-secondary" autofocus>Annuler et garder mon code</button>
@@ -88,7 +105,7 @@
   </dialog>
 
   <footer class="colophon">
-    <p>Atelier d’initiation. Le Club des Dés du Jeudi est un club imaginaire, inventé pour l’exercice.</p>
+    <p>Atelier d’initiation «&nbsp;Coder ses premières CGU en HTML&nbsp;». Le portail, l’équipe, le ticket et les échanges sont fictifs.</p>
   </footer>
 
   <script src="app.js"></script>
