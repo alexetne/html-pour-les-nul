@@ -22,8 +22,8 @@
       titre: "Donne un titre à tes CGU",
       notion: `En HTML, on entoure un texte de <strong>balises</strong> pour dire au navigateur ce qu’il est. La balise ${c("<h1>")} veut dire «&nbsp;titre principal&nbsp;».`,
       consigne: [
-        `Tape ${c("<h1>")} juste avant «&nbsp;Conditions générales d’utilisation&nbsp;».`,
-        `Tape ${c("</h1>")} juste après.`,
+        `Dans «&nbsp;Ton code&nbsp;», clique juste avant le mot «&nbsp;Conditions&nbsp;» et tape ${c("<h1>")}.`,
+        `Clique juste après le mot «&nbsp;utilisation&nbsp;» et tape ${c("</h1>")}.`,
         "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
       ],
       exemple: () => figureAnatomie(),
@@ -42,9 +42,10 @@
       titre: "Présente le club",
       notion: `${c("<h2>")} crée un sous-titre, un cran sous le titre principal. ${c("<p>")} entoure un paragraphe de texte courant.`,
       consigne: [
-        `Sous ton titre, écris le sous-titre «&nbsp;Objet du site&nbsp;» entre ${c("<h2>")} et ${c("</h2>")}.`,
-        `En dessous, explique en une phrase que le site permet de consulter les soirées jeux du club. Entoure-la de ${c("<p>")} et ${c("</p>")}.`,
-        "Vérifie ton code.",
+        "Clique sur «&nbsp;Ajouter ce texte à la fin de mon code&nbsp;» : «&nbsp;Objet du site&nbsp;» apparaît sous ton titre, avec le curseur juste devant.",
+        `Tape ${c("<h2>")}, puis clique juste après le mot «&nbsp;site&nbsp;» et tape ${c("</h2>")}.`,
+        `Appuie sur Entrée pour créer une ligne. Écris-y une phrase qui dit que le site permet de consulter les soirées jeux du club, entre ${c("<p>")} et ${c("</p>")}.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
       ],
       matiere: { lignes: ["Objet du site"], ou: "fin", note: "La phrase, c’est toi qui l’écris, avec tes mots." },
       exemple: () =>
@@ -68,9 +69,10 @@
       titre: "Écris les règles du club",
       notion: `Une liste à puces se construit en deux couches&nbsp;: ${c("<ul>")} entoure toute la liste, et chaque élément est entouré de ${c("<li>")}.`,
       consigne: [
-        `Sous ta présentation, ajoute le sous-titre «&nbsp;Règles du club&nbsp;» avec ${c("<h2>")}.`,
-        `Écris au moins deux règles, chacune entre ${c("<li>")} et ${c("</li>")}.`,
-        `Entoure toutes les règles de ${c("<ul>")} et ${c("</ul>")}.`,
+        "Clique sur «&nbsp;Ajouter ce texte à la fin de mon code&nbsp;» : le sous-titre et deux règles apparaissent, une par ligne.",
+        `Entoure «&nbsp;Règles du club&nbsp;» de ${c("<h2>")} et ${c("</h2>")}, comme à l’étape 2.`,
+        `Entoure chaque règle de ${c("<li>")} et ${c("</li>")}, sur sa propre ligne. Tu peux reformuler une règle ou en ajouter une.`,
+        `Clique au début de la première règle, tape ${c("<ul>")} puis Entrée. Clique à la fin de la dernière règle, appuie sur Entrée et tape ${c("</ul>")}.`,
       ],
       matiere: {
         lignes: ["Règles du club", "Respecter les autres joueurs", "Ranger les jeux après la partie"],
@@ -101,9 +103,9 @@
       titre: "Relie le sommaire aux règles",
       notion: `Un lien s’écrit avec ${c("<a>")}. On le complète avec un <strong>attribut</strong>, une précision écrite dans la balise ouvrante sous la forme ${c('nom="valeur"')}. L’attribut ${c("href")} donne la destination du lien, l’attribut ${c("id")} donne un nom à une balise.`,
       consigne: [
-        `Dans la balise ouvrante du titre «&nbsp;Règles du club&nbsp;», ajoute ${c('id="regles"')}.`,
-        `Tout en haut de ton code, crée le lien ${c('<a href="#regles">Règles du club</a>')}.`,
-        "Vérifie, puis clique sur le lien dans l’aperçu.",
+        `Repère la ligne ${c("<h2>Règles du club</h2>")}. Clique juste après ${c("<h2")}, avant le ${c(">")}, et tape un espace puis ${c('id="regles"')}. La ligne devient ${c('<h2 id="regles">Règles du club</h2>')}.`,
+        `Clique sur «&nbsp;Ajouter ce texte au début de mon code&nbsp;» : «&nbsp;Règles du club&nbsp;» apparaît tout en haut, avec le curseur devant. Tape ${c('<a href="#regles">')}, puis clique après le mot «&nbsp;club&nbsp;» et tape ${c("</a>")}.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;», puis sur le lien dans l’aperçu : le titre des règles doit se surligner.",
       ],
       matiere: { lignes: ["Règles du club"], ou: "debut", note: "Ce texte deviendra le lien de ton sommaire." },
       exemple: () => figureLien(),
@@ -579,11 +581,15 @@
     if (TITRES.has(el.name)) {
       const corps =
         voulu === "h1"
-          ? `\`${ouv(el.name)}\` sert aux sous-titres. Le titre principal s’écrit avec \`<h1>\` (le chiffre 1).`
+          ? `Le chiffre donne le niveau du titre. \`<h1>\` est le titre principal de la page : il n’y en a qu’un, et il s’affiche en plus grand. \`${ouv(el.name)}\` annonce une partie de la page, comme « Objet du site » à l’étape suivante. Remplace ${el.name} par h1 dans les deux balises, \`${ouv(el.name)}\` et \`${ferm(el.name)}\`.`
           : el.name === "h1"
           ? "`<h1>` est réservé au titre principal, et il n’y en a qu’un par page. Pour un sous-titre, utilise `<h2>`."
           : `\`${ouv(el.name)}\` est un niveau de titre plus petit. Pour ce sous-titre, utilise \`<h2>\`.`;
-      return rate(`Ligne ${L} : « ${libelle} » n’a pas le bon niveau de titre.`, corps, [el.start, el.openEnd]);
+      const titre =
+        voulu === "h1"
+          ? `Ligne ${L} : avec \`${ouv(el.name)}\`, « ${libelle} » devient un sous-titre, pas le titre principal.`
+          : `Ligne ${L} : « ${libelle} » n’a pas le bon niveau de titre.`;
+      return rate(titre, corps, [el.start, el.openEnd]);
     }
     if (el.name === "p") {
       return rate(
@@ -694,6 +700,13 @@
       const trouve = trouverTexte(T, "objet du site", (e) => e.name === "a") || trouverTexte(T, "objet", (e) => e.name === "a");
       if (trouve) return messagePlacement(T, trouve, "Objet du site", "h2");
       const autre = parNom(T, "h2").find((h) => !estRegles(h));
+      if (autre && !textOf(autre).trim()) {
+        return rate(
+          `Ligne ${ligne(T, autre.start)} : ce sous-titre est vide.`,
+          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Objet du site » entre les deux balises.",
+          [autre.start, autre.end]
+        );
+      }
       if (autre) {
         return rate(
           `Ligne ${ligne(T, autre.start)} : ce sous-titre ne présente pas le club.`,
@@ -787,6 +800,13 @@
       const trouve = trouverTexte(T, "regles du club", (e) => e.name === "a" || e.name === "li" || e.name === "ul");
       if (trouve) return messagePlacement(T, trouve, "Règles du club", "h2");
       const autre = parNom(T, "h2").find((h) => h !== objet);
+      if (autre && !textOf(autre).trim()) {
+        return rate(
+          `Ligne ${ligne(T, autre.start)} : ce sous-titre est vide.`,
+          "Il n’y a rien entre `<h2>` et `</h2>`. Écris « Règles du club » entre les deux balises.",
+          [autre.start, autre.end]
+        );
+      }
       if (autre) {
         return rate(
           `Ligne ${ligne(T, autre.start)} : ce sous-titre n’annonce pas les règles.`,
@@ -813,6 +833,17 @@
     const liste =
       T.elements.find((x) => (x.name === "ul" || x.name === "ol") && x.start > regles.start && (!borne || x.start < borne.start)) || null;
     if (!liste) {
+      const paras = T.elements.filter((x) => x.name === "p" && x.start > regles.start && (!borne || x.start < borne.start));
+      if (paras.length) {
+        const lignes = paras.map((x) => ligne(T, x.start));
+        const ou = lignes.length > 1 ? `lignes ${lignes.slice(0, -1).join(", ")} et ${lignes[lignes.length - 1]}` : `ligne ${lignes[0]}`;
+        return rate(
+          `${ou[0].toUpperCase() + ou.slice(1)} : tes règles sont des paragraphes, pas une liste.`,
+          "`<p>` sert à un texte suivi. Des règles sont une série d’éléments du même genre : elles vont dans une liste. Remplace chaque `<p>` par `<li>` et chaque `</p>` par `</li>`, puis entoure toutes les règles de `<ul>` et `</ul>`.",
+          [paras[0].start, paras[paras.length - 1].end],
+          "Structure attendue : `<ul>` sur une ligne, puis une ligne `<li>`…`</li>` par règle, puis `</ul>`."
+        );
+      }
       const lisSeuls = T.elements.filter((x) => x.name === "li" && !dans(x, "ul") && !dans(x, "ol"));
       if (lisSeuls.length) {
         const a = lisSeuls[0];
@@ -1209,6 +1240,8 @@
 
   function afficherEtapes() {
     const ol = $("etapes");
+    // La barre est reconstruite : on retient quel onglet avait le focus clavier.
+    const focusAvant = Array.from(ol.querySelectorAll("button")).indexOf(document.activeElement);
     ol.textContent = "";
     ETAPES.forEach((e, i) => {
       const s = statut(i);
@@ -1226,6 +1259,7 @@
       li.appendChild(b);
       ol.appendChild(li);
     });
+    if (focusAvant >= 0) ol.querySelectorAll("button")[focusAvant].focus();
     const n = ETAPES.filter((_, i) => statut(i) === "validee").length;
     const revoir = ETAPES.filter((_, i) => statut(i) === "a-revoir").length;
     $("progression").textContent =
@@ -1269,8 +1303,10 @@
       editeur.value = base + (base ? "\n\n" : "") + bloc;
       debut = editeur.value.length - bloc.length;
     }
+    // Curseur juste devant le texte ajouté, sans le sélectionner :
+    // ce que l'élève tape ensuite s'insère devant au lieu de le remplacer.
     editeur.focus();
-    editeur.setSelectionRange(debut, debut + bloc.length);
+    editeur.setSelectionRange(debut, debut);
     surSaisie();
   }
 
@@ -1342,9 +1378,11 @@
     "p{margin:.4em 0}",
     "ul{margin:.4em 0;padding-left:1.4em}",
     "a{color:#1f3fbf}",
+    "a:focus-visible{outline:3px solid #1f3fbf;outline-offset:3px;border-radius:2px}",
     ":target{background:#ffe45c;outline:6px solid #ffe45c;border-radius:2px}",
-    ".suite{margin-top:1.4rem}",
-    ".suite i{display:block;height:9px;margin:9px 0;border-radius:5px;background:#efefef}",
+    // Lignes grises : la suite imaginaire de la page. Elles occupent au moins
+    // la hauteur de l'aperçu, pour qu'un clic sur un lien #… fasse toujours défiler.
+    ".suite{margin-top:1.6rem;min-height:85vh;background:repeating-linear-gradient(to bottom,#efefef 0 9px,transparent 9px 21px) 0 0/86% 100% no-repeat}",
   ].join("");
 
   // L'aperçu ne peut rien charger ni exécuter : iframe sandbox sans scripts,
@@ -1358,7 +1396,7 @@
       "<style>" + STYLE_APERCU + "</style></head><body>" +
       '<p class="club"><span aria-hidden="true">⚃</span>Club des Dés du Jeudi<em>Exemple pédagogique de CGU</em></p>' +
       htmlPropre +
-      '<div class="suite" aria-hidden="true"><i style="width:92%"></i><i style="width:84%"></i><i style="width:60%"></i></div>' +
+      '<div class="suite" aria-hidden="true"></div>' +
       "</body></html>"
     );
   }
@@ -1665,6 +1703,20 @@
   dialogue.addEventListener("close", () => {
     if (dialogue.returnValue === "effacer") recommencer();
   });
+
+  /* ---------- Focus clavier sur l'aperçu ----------
+     Quand l'aperçu ne contient encore aucun lien, Tab donne le focus au
+     document de l'iframe, et le navigateur n'affiche alors aucun contour.
+     On le dessine nous-mêmes, seulement après une tabulation. */
+  let derniereTab = 0;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") derniereTab = Date.now();
+  });
+  const marquerApercu = () =>
+    apercu.classList.toggle("a-le-focus", document.activeElement === apercu && Date.now() - derniereTab < 1000);
+  window.addEventListener("blur", () => setTimeout(marquerApercu, 0));
+  window.addEventListener("focus", () => apercu.classList.remove("a-le-focus"));
+  document.addEventListener("focusin", () => apercu.classList.remove("a-le-focus"));
 
   /* ---------- Branchements ---------- */
 

@@ -356,7 +356,8 @@ mark.slash {
 .example-code {
   margin: 0.4rem 0 0;
   padding: 0.8rem 0.9rem;
-  overflow-x: auto;
+  white-space: pre-wrap;      /* l'exemple passe à la ligne au lieu d'être coupé */
+  overflow-wrap: anywhere;
   background: #fff;
   border: 1px solid #d6dbd3;
   border-radius: var(--rayon);
@@ -490,6 +491,13 @@ mark.slash {
   flex: 1;
   background: #fff;
 }
+/* Focus dans l'aperçu (sur l'iframe ou sur un lien qu'elle contient) */
+.preview:focus,
+.preview:focus-within,
+.preview.a-le-focus {
+  outline: 3px solid var(--stylo);
+  outline-offset: 3px;
+}
 
 .pane-foot {
   margin-top: 0.55rem;
@@ -552,6 +560,7 @@ kbd {
   border-radius: var(--rayon);
   border: 2px solid var(--encre);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 80ms ease, background-color 120ms ease;
 }
 .btn:active { transform: translateY(1px); }
