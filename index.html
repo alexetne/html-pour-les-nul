@@ -12,72 +12,70 @@
 <body>
   <a class="skip-link" href="#editeur">Aller directement à la zone de code</a>
 
-  <header class="masthead">
-    <div class="masthead-inner">
-      <p class="site-title">Portail de l’équipe <span class="site-section">· Tickets</span></p>
-      <p class="progress" id="progression" aria-live="polite">0 étape validée sur 4</p>
-    </div>
+  <header class="barre">
+    <p class="site-title">Coder ses premières CGU en HTML</p>
+    <nav class="progression" aria-label="Étapes de l’atelier">
+      <p id="progression" aria-live="polite">Étape 1 sur 4 · Baliser le titre</p>
+      <ol id="etapes"></ol>
+    </nav>
   </header>
 
-  <main class="manual">
-    <div class="atelier">
-      <section class="ticket" aria-labelledby="ticket-titre">
-        <p class="ticket-ref"><span class="ticket-id">WEB-042</span> · Demande de l’équipe dev</p>
+  <main class="atelier">
+    <div class="col col-demande">
+      <article class="ticket" aria-labelledby="ticket-titre">
+        <p class="ticket-souche"><span class="ticket-id">WEB-042</span> Demande de l’équipe dev</p>
         <h1 id="ticket-titre">«&nbsp;Tu peux juste les mettre en HTML&nbsp;?&nbsp;»</h1>
-        <p class="ticket-statut">Assigné à toi · <span id="ticket-statut">À faire</span></p>
-        <div class="ticket-fil">
-          <div class="message">
-            <p class="message-auteur">Équipe dev</p>
-            <p class="message-texte">«&nbsp;Salut&nbsp;! Le texte des CGU est validé. Il reste juste à le mettre en HTML pour qu’on puisse le publier. Merci&nbsp;!&nbsp;»</p>
-            <p class="piece-jointe"><span class="pj-nom">cgu-validees.txt</span> déjà collé dans «&nbsp;Ton code&nbsp;»</p>
-          </div>
-          <div class="message message-suite" id="ticket-echange" hidden>
-            <p class="message-auteur">Équipe dev <span class="message-quand">· nouveau commentaire</span></p>
-            <p class="message-texte" id="ticket-echange-texte"></p>
-          </div>
+        <p class="ticket-message">«&nbsp;Salut&nbsp;! Le texte des CGU est validé. Il reste juste à le mettre en HTML pour qu’on puisse le publier. Merci&nbsp;!&nbsp;»</p>
+        <p class="piece-jointe"><span class="pj-nom">cgu-validees.txt</span> déjà collé dans «&nbsp;Ton code&nbsp;»</p>
+        <div class="recette" id="recette" hidden>
+          <p class="recette-auteur">Retour de recette</p>
+          <p class="recette-texte">«&nbsp;Petit retour avant publication&nbsp;: on pourrait arriver directement aux règles en cliquant sur le sommaire&nbsp;?&nbsp;»</p>
         </div>
-        <p class="mission"><span class="mission-label">Ta mission</span> <span id="mission">À toi de livrer cgu.html. Commence par baliser le titre.</span></p>
-      </section>
+      </article>
 
-      <nav class="stepper" aria-label="Étapes de l’atelier">
-        <ol id="etapes"></ol>
-      </nav>
+      <p class="mission" id="mission">À toi de livrer cgu.html. Commence par baliser le titre.</p>
 
       <section class="brief" id="consigne" aria-labelledby="etape-titre" tabindex="-1">
         <h2 id="etape-titre"></h2>
         <p class="lead" id="etape-notion"></p>
         <ol class="steps" id="etape-consigne"></ol>
         <div class="matiere" id="etape-matiere" hidden></div>
-        <p class="vers-exemple"><a href="#etape-exemple" id="lien-exemple">Voir l’exemple, sous les boutons</a></p>
+        <p class="vers-exemple"><a href="#etape-exemple" id="lien-exemple">Voir l’exemple</a></p>
       </section>
 
+      <div class="exemple" id="etape-exemple" tabindex="-1"></div>
+    </div>
+
+    <div class="col col-document">
       <div class="pane pane-code">
         <div class="pane-tab">
           <label for="editeur">Ton code</label>
           <button type="button" class="link-btn" id="btn-reset" aria-haspopup="dialog">Recommencer l’atelier</button>
         </div>
-        <textarea id="editeur" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-          aria-describedby="sauvegarde editeur-aide"></textarea>
+        <div class="editeur-cadre">
+          <div class="gouttiere" id="gouttiere" aria-hidden="true"></div>
+          <textarea id="editeur" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+            aria-describedby="sauvegarde editeur-aide"></textarea>
+          <div class="mesure" id="mesure" aria-hidden="true"></div>
+        </div>
         <p class="save-state" id="sauvegarde" role="status"></p>
         <p class="pane-foot" id="editeur-aide">
-          Ce code est le même aux quatre étapes. Sur un clavier AZERTY, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
-          et <kbd>/</kbd> avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>:</kbd>.
+          Sur un clavier AZERTY, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
+          et <kbd>/</kbd> avec <span class="insecable"><kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>:</kbd>.</span>
         </p>
       </div>
 
-      <div class="pane pane-preview">
-        <div class="pane-tab">
-          <span class="pane-label" id="apercu-titre">Ce qu’affiche le navigateur</span>
-        </div>
-        <!-- sandbox vide : aucun script ne peut s'exécuter dans l'aperçu -->
-        <iframe id="apercu" class="preview" title="Aperçu de ta page" sandbox="" referrerpolicy="no-referrer" aria-labelledby="apercu-titre"></iframe>
-        <p class="pane-foot" id="apercu-etat" aria-live="polite"></p>
-      </div>
-
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="btn-check">Vérifier mon code</button>
-        <button type="button" class="btn btn-secondary" id="btn-hint" aria-controls="indice">Voir un indice</button>
-        <button type="button" class="btn btn-download" id="btn-download" hidden>Télécharger ma page de CGU</button>
+        <section class="livraison" id="livraison" aria-labelledby="livraison-titre" hidden>
+          <h2 id="livraison-titre">cgu.html est prêt</h2>
+          <button type="button" class="btn btn-download" id="btn-download">Télécharger cgu.html</button>
+          <p class="replique">«&nbsp;Pour le prochain ticket, je vous prépare “Rédiger une demande pour les nuls”.&nbsp;»
+            <span class="replique-auteur">Ta réponse sur WEB-042</span></p>
+        </section>
+        <div class="actions-boutons">
+          <button type="button" class="btn btn-primary" id="btn-check">Vérifier mon code</button>
+          <button type="button" class="btn btn-secondary" id="btn-hint" aria-controls="indice">Voir un indice</button>
+        </div>
       </div>
 
       <div class="feedback" id="retour" role="status" aria-live="polite" hidden></div>
@@ -86,8 +84,17 @@
         <p class="hint-num" id="indice-num"></p>
         <p class="hint-text" id="indice-texte"></p>
       </aside>
+    </div>
 
-      <div class="exemple" id="etape-exemple" tabindex="-1"></div>
+    <div class="col col-rendu">
+      <div class="pane pane-preview">
+        <div class="pane-tab">
+          <span class="pane-label" id="apercu-titre">Ce qu’affiche le navigateur</span>
+        </div>
+        <!-- sandbox vide : aucun script ne peut s'exécuter dans l'aperçu -->
+        <iframe id="apercu" class="preview" title="Aperçu de ta page de CGU" sandbox="" referrerpolicy="no-referrer" aria-labelledby="apercu-titre"></iframe>
+        <p class="pane-foot" id="apercu-etat" aria-live="polite"></p>
+      </div>
     </div>
   </main>
 

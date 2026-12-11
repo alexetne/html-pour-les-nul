@@ -29,7 +29,19 @@ quatre étapes cumulatives, pour obtenir un seul document :
    `<a href="#regles">Aller aux règles d’utilisation</a>`
 
 Avant la dernière étape, les lignes du ticket pas encore balisées ne sont pas reprochées : seule
-la partie traitée jusqu’ici est vérifiée. Le ticket affiche le dernier échange et la mission du moment.
+la partie traitée jusqu’ici est vérifiée.
+
+## Interface
+
+- Sur ordinateur, trois colonnes : le ticket WEB-042 et la consigne à gauche, l’éditeur au centre
+  (avec numéros de ligne, la ligne citée par un retour d’erreur y est marquée), et à droite le
+  rendu, présenté comme une vraie page de CGU, qui reste visible pendant le défilement.
+- Sur téléphone : le ticket, la consigne, l’éditeur, « Vérifier mon code », puis le rendu.
+- La progression reste discrète : « Étape 2 sur 4 · Structurer une rubrique », avec quatre
+  pastilles pour revenir à une étape.
+- À l’étape 4, un retour de recette apparaît dans le ticket et introduit les ancres HTML.
+- Après la dernière validation, « cgu.html est prêt » passe devant, avec le bouton
+  « Télécharger cgu.html » et une réplique de la DPO. Cette réplique reste dans l’atelier.
 
 La progression est recalculée à chaque saisie à partir du code réel : une étape validée
 puis cassée passe « à revoir ».
@@ -55,12 +67,12 @@ puis cassée passe « à revoir ».
   Les liens `#…` y fonctionnent pour tester le lien vers les règles.
 - Quand les quatre exercices sont réussis, « Télécharger ma page de CGU » produit `cgu.html` :
   un document autonome (doctype, `lang="fr"`, UTF-8, titre d’onglet, styles intégrés) qui
-  reprend le texte de l’élève et la mention « Exemple pédagogique de CGU ».
+  ne contient que la page de CGU de l’élève et la mention « Exemple pédagogique de CGU ».
 
 ## Fichiers
 
 - `index.html` : la page de l’atelier
-- `styles.css` : la mise en page façon manuel pratique
+- `styles.css` : la mise en page (ticket, éditeur, page de CGU)
 - `app.js` : le contenu des étapes, l’analyse du code, la vérification, les indices et la progression
 - `fonts/` : polices Atkinson Hyperlegible et IBM Plex Mono (licence SIL OFL), servies localement
 

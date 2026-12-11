@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------
    Coder ses premières CGU en HTML
-   Allure : manuel pratique imprimé, annoté au stylo bleu.
+   Un ticket interne posé à côté du document en cours :
+   la demande à gauche, le code au centre, la page de CGU à droite.
    ------------------------------------------------------------ */
 
 @font-face {
@@ -39,12 +40,15 @@
 
 :root {
   /* Palette */
-  --papier: #eceee7;      /* fond : papier de manuel, gris-vert froid */
-  --page: #fbfbf8;        /* surfaces de travail */
-  --encre: #1c2b33;       /* texte et filets */
-  --encre-douce: #4a5a62; /* texte secondaire */
-  --stylo: #1f3fbf;       /* annotations, balises, focus */
-  --surligneur: #ffe45c;  /* ce qu'il faut remarquer */
+  --bureau: #dde2dd;       /* le plan de travail, gris-vert froid */
+  --page: #fbfbf8;         /* surfaces de travail */
+  --ticket: #f5f8fc;       /* le ticket imprimé, blanc bleuté */
+  --papier-cgu: #fffdf8;   /* la page de CGU, dans l'aperçu */
+  --encre: #1c2b33;
+  --encre-douce: #46555d;
+  --filet-doux: #b9c2bd;
+  --stylo: #1f3fbf;        /* liens, balises, focus */
+  --surligneur: #ffe45c;
   --valide: #17703f;
   --valide-fond: #e3f1e7;
   --correction: #b42318;
@@ -53,15 +57,12 @@
   /* Typo */
   --texte: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --code: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-
   --fs-small: 0.94rem;
-  --fs-base: 1.1875rem;   /* 19px : confortable pour lire et apprendre */
-  --fs-lead: 1.3rem;
-  --fs-h1: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+  --fs-base: 1.125rem;
 
   --filet: 1.5px solid var(--encre);
   --rayon: 4px;
-  --largeur: 76rem;
+  --largeur: 94rem;
 }
 
 *,
@@ -72,14 +73,14 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--papier);
+  background: var(--bureau);
   color: var(--encre);
   font-family: var(--texte);
   font-size: var(--fs-base);
   line-height: 1.55;
 }
 
-h1, p, ol, figure { margin: 0; }
+h1, h2, p, ol, figure { margin: 0; }
 
 code, kbd, textarea { font-family: var(--code); }
 
@@ -104,32 +105,6 @@ code, kbd, textarea { font-family: var(--code); }
 }
 .skip-link:focus-visible { top: 1rem; }
 
-/* ---------- En-tête ---------- */
-.masthead {
-  border-bottom: var(--filet);
-  background: var(--page);
-}
-.masthead-inner {
-  max-width: var(--largeur);
-  margin: 0 auto;
-  padding: 0.85rem 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.site-title {
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
-}
-.site-section { font-weight: 400; color: var(--encre-douce); }
-.progress {
-  font-size: var(--fs-small);
-  color: var(--encre-douce);
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -139,80 +114,107 @@ code, kbd, textarea { font-family: var(--code); }
   white-space: nowrap;
 }
 
-/* ---------- Mise en page générale ---------- */
-.manual {
+/* ---------- Barre du haut : le nom de l'atelier, la progression ---------- */
+.barre {
   max-width: var(--largeur);
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 3rem;
+  padding: 0.9rem 1.5rem 0.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
 }
-
-/* Une seule grille : le ticket et la consigne en haut, l'atelier dessous.
-   Sur ordinateur, la zone de code reste visible dès le premier écran. */
-.atelier {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "ticket stepper"
-    "ticket brief"
-    "code preview"
-    "actions actions"
-    "feedback feedback"
-    "hint hint"
-    "exemple exemple";
-  grid-template-rows: auto 1fr;
-  gap: 1.25rem 1.5rem;
-  align-items: start;
-}
-.ticket { grid-area: ticket; }
-.stepper { grid-area: stepper; }
-.brief { grid-area: brief; }
-.exemple { grid-area: exemple; max-width: 46rem; scroll-margin-top: 1rem; }
-.exemple:focus { outline: none; }
-.exemple:empty { display: none; }
-
-/* ---------- Le ticket ---------- */
-.ticket {
-  background: var(--page);
-  border: var(--filet);
-  border-radius: var(--rayon);
-  padding: 1.1rem 1.3rem 1.2rem;
-}
-.ticket-ref {
+.site-title { font-weight: 700; font-size: 1rem; }
+.progression {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   font-size: var(--fs-small);
   color: var(--encre-douce);
-  font-weight: 700;
+}
+.progression ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.3rem;
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1.5px solid var(--encre-douce);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--encre);
+  font: 700 0.85rem/1 var(--texte);
+  cursor: pointer;
+}
+.step:hover:not(:disabled) { background: var(--page); }
+.step:focus-visible { border-radius: 50%; }
+.step.is-active { border-color: var(--stylo); border-width: 2.5px; color: var(--stylo); background: var(--page); }
+.step-validee { background: var(--encre); border-color: var(--encre); color: var(--page); }
+.step-validee.is-active { background: var(--stylo); border-color: var(--stylo); color: #fff; }
+.step-a-revoir { border-color: var(--correction); border-width: 2px; color: var(--correction); }
+.step:disabled { border-style: dashed; color: var(--encre-douce); cursor: not-allowed; }
+
+/* ---------- Trois colonnes : la demande, le document, la page ---------- */
+.atelier {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: minmax(17rem, 21rem) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.col { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.col-rendu { position: sticky; top: 1rem; }
+
+/* ---------- Le ticket : l'objet qu'on voit en premier ---------- */
+.ticket {
+  position: relative;
+  background: var(--ticket);
+  border: var(--filet);
+  border-radius: var(--rayon);
+  padding: 0 1.15rem 1.1rem;
+  box-shadow: 3px 4px 0 rgba(28, 43, 51, 0.16);
+}
+/* La souche, séparée du corps par une perforation */
+.ticket-souche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0 -1.15rem 1rem;
+  padding: 0.65rem 1.15rem 0.7rem;
+  border-bottom: 2px dashed var(--filet-doux);
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
 }
 .ticket-id {
   font-family: var(--code);
   font-weight: 600;
-  color: var(--encre);
-  padding: 0.05rem 0.4rem;
-  border: 1.5px solid var(--encre);
+  font-size: 0.95rem;
+  color: var(--ticket);
+  background: var(--encre);
+  padding: 0.1rem 0.45rem;
   border-radius: 3px;
+  letter-spacing: 0.02em;
 }
 .ticket h1 {
-  font-size: clamp(1.65rem, 1.2rem + 1.4vw, 2.35rem);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  margin: 0.55rem 0 0.35rem;
+  font-size: clamp(1.6rem, 1.2rem + 1vw, 2.05rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-indent: -0.55em;          /* guillemet ouvrant suspendu dans la marge */
+  padding-left: 0.55em;
+  margin: 0 0 0.75rem -0.1em;
 }
-.ticket-statut {
-  font-size: var(--fs-small);
-  color: var(--encre-douce);
-  margin-bottom: 0.8rem;
-}
-.ticket-statut span { font-weight: 700; color: var(--encre); }
-.ticket-fil { display: grid; gap: 0.6rem; }
-.message {
-  border-left: 3px solid var(--encre-douce);
-  padding: 0.15rem 0 0.15rem 0.85rem;
-}
-.message[hidden] { display: none; }
-.message-suite { border-left-color: var(--stylo); }
-.message-auteur { font-size: var(--fs-small); font-weight: 700; color: var(--encre-douce); }
-.message-quand { font-weight: 400; }
-.message-texte { line-height: 1.5; }
-.piece-jointe { margin-top: 0.35rem; font-size: var(--fs-small); color: var(--encre-douce); }
+.ticket-message { line-height: 1.5; }
+.piece-jointe { margin-top: 0.6rem; font-size: var(--fs-small); color: var(--encre-douce); }
 .pj-nom {
   font-family: var(--code);
   color: var(--encre);
@@ -221,104 +223,40 @@ code, kbd, textarea { font-family: var(--code); }
   border: 1px dashed var(--encre-douce);
   border-radius: 3px;
 }
-.mission {
-  margin-top: 1rem;
-  padding: 0.6rem 0.85rem;
-  background: var(--surligneur);
+.recette {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.85rem 0.75rem;
+  background: #fff;
+  border: 1.5px solid var(--stylo);
   border-radius: var(--rayon);
+}
+.recette[hidden] { display: none; }
+.recette-auteur { font-size: var(--fs-small); font-weight: 700; color: var(--stylo); }
+.recette-texte { line-height: 1.45; }
+
+/* La consigne concrète, juste sous le ticket */
+.mission {
+  padding-left: 0.85rem;
+  border-left: 4px solid var(--surligneur);
   font-weight: 700;
   line-height: 1.4;
 }
-.mission-label {
-  display: block;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-/* ---------- Étapes : onglets d'un classeur ---------- */
-.stepper ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5px;
-  background: var(--encre);
-  border: var(--filet);
-  border-radius: var(--rayon);
-  overflow: hidden;
-}
-.stepper li { background: var(--page); display: flex; }
-
-.step {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.6rem;
-  font: inherit;
-  color: var(--encre);
-  text-align: left;
-  background: var(--page);
-  border: 0;
-  border-bottom: 4px solid transparent;
-  cursor: pointer;
-}
-.step:hover:not(:disabled) { background: #fff; }
-.step:focus-visible { outline-offset: -5px; box-shadow: inset 0 0 0 8px var(--surligneur); border-radius: 0; }
-.step.is-active { border-bottom-color: var(--stylo); background: #fff; }
-
-.step-num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: var(--filet);
-  border-radius: 50%;
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-.step-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.step-name { font-weight: 700; font-size: 1rem; }
-.step-state { font-size: 0.85rem; color: var(--encre-douce); }
-
-.step-en-cours .step-num { border-color: var(--stylo); color: var(--stylo); }
-.step-validee .step-num { background: var(--encre); color: var(--page); }
-.step-validee .step-state { color: var(--valide); font-weight: 700; }
-.step-a-revoir .step-num { border-color: var(--correction); color: var(--correction); border-width: 2px; }
-.step-a-revoir .step-state { color: var(--correction); font-weight: 700; }
-.step:disabled { color: var(--encre-douce); cursor: not-allowed; }
-.step:disabled .step-num { border-style: dashed; border-color: var(--encre-douce); }
 
 /* ---------- Consigne de l'étape ---------- */
 .brief { scroll-margin-top: 1rem; }
 .brief:focus { outline: none; }
-
-.brief h2 {
-  font-size: 1.55rem;
-  line-height: 1.15;
-  margin: 0 0 0.5rem;
-}
-
-.lead {
-  line-height: 1.5;
-  max-width: 36em;
-  margin-bottom: 0.8rem;
-}
-.vers-exemple { margin-top: 0.8rem; font-size: var(--fs-small); }
-.vers-exemple a { color: var(--stylo); font-weight: 700; text-underline-offset: 0.2em; }
+.brief h2 { font-size: 1.3rem; line-height: 1.2; margin-bottom: 0.4rem; }
+.lead { line-height: 1.5; margin-bottom: 0.75rem; }
+.vers-exemple { margin-top: 0.7rem; font-size: var(--fs-small); }
+.vers-exemple a, .brief a { color: var(--stylo); font-weight: 700; text-underline-offset: 0.2em; }
 
 code.tag {
   font-size: 0.9em;
   color: var(--stylo);
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-/* Les codes longs des consignes peuvent passer à la ligne sur petit écran. */
-.steps code.tag,
-.route code.tag { white-space: normal; overflow-wrap: anywhere; }
 
 .steps {
   list-style: none;
@@ -330,23 +268,58 @@ code.tag {
 .steps li {
   counter-increment: etape;
   position: relative;
-  padding-left: 2.3rem;
+  padding-left: 2.1rem;
+  line-height: 1.5;
 }
 .steps li::before {
   content: counter(etape);
   position: absolute;
   left: 0;
-  top: 0.15rem;
+  top: 0.1rem;
   display: grid;
   place-items: center;
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.45rem;
+  height: 1.45rem;
   border: var(--filet);
   border-radius: 50%;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
+/* Texte fourni par le ticket */
+.matiere {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1.5px dashed var(--encre-douce);
+  border-radius: var(--rayon);
+  background: var(--ticket);
+}
+.matiere[hidden] { display: none; }
+.matiere-titre { font-weight: 700; font-size: 0.95rem; }
+.matiere-texte {
+  margin: 0.35rem 0;
+  font-family: var(--code);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.matiere-note { font-size: var(--fs-small); color: var(--encre-douce); margin-bottom: 0.6rem; }
+.matiere-note:last-child { margin-bottom: 0; }
+
+.btn-small {
+  font-size: 1rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--page);
+  color: var(--encre);
+  border-width: 1.5px;
+}
+.btn-small:hover { background: #fff; }
+
+/* ---------- Exemple de l'étape ---------- */
+.exemple { scroll-margin-top: 1rem; }
+.exemple:focus { outline: none; }
+.exemple:empty { display: none; }
 /* La figure annotée : l'élément mémorable de la page */
 .anatomy {
   background: var(--page);
@@ -360,7 +333,7 @@ code.tag {
   top: -0.8rem;
   left: 1rem;
   padding: 0 0.5rem;
-  background: var(--papier);
+  background: var(--bureau);
   font-size: var(--fs-small);
   font-weight: 700;
 }
@@ -419,7 +392,7 @@ mark.slash {
   margin: 1rem 0 0.9rem;
   padding: 0.7rem 0.9rem;
   border-left: 3px solid var(--encre);
-  background: var(--papier);
+  background: var(--papier-cgu);
   font-size: 1.85rem;
   font-weight: 700;
   line-height: 1.15;
@@ -457,7 +430,7 @@ mark.slash {
   margin: 0.9rem 0;
   padding: 0.5rem 0.9rem 0.6rem;
   border-left: 3px solid var(--encre);
-  background: var(--papier);
+  background: var(--papier-cgu);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.02rem;
 }
@@ -475,94 +448,114 @@ mark.slash {
 .route li { padding-left: 0.2rem; margin-bottom: 0.15rem; }
 .route li::marker { font-weight: 700; color: var(--stylo); }
 
-/* Texte à reprendre */
-.matiere {
-  margin-top: 1rem;
-  padding: 0.85rem 1rem 1rem;
-  border: 1.5px dashed var(--encre-douce);
-  border-radius: var(--rayon);
-  max-width: 34em;
-}
-.matiere[hidden] { display: none; }
-.matiere-titre { font-weight: 700; font-size: 1rem; }
-.matiere-texte {
-  margin: 0.4rem 0;
-  font-family: var(--code);
-  font-size: 1rem;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-.matiere-note { font-size: var(--fs-small); color: var(--encre-douce); margin-bottom: 0.7rem; }
 
-.btn-small {
-  font-size: 1rem;
-  min-height: 2.6rem;
-  padding: 0.45rem 1rem;
-  background: var(--page);
-  color: var(--encre);
-  border-width: 1.5px;
-}
-.btn-small:hover { background: #fff; }
+/* ---------- Le document : l'éditeur, espace de travail principal ---------- */
+.pane { display: flex; flex-direction: column; min-width: 0; }
 
-/* ---------- Atelier : code + rendu ---------- */
-.pane-code { grid-area: code; }
-.pane-preview { grid-area: preview; }
-.actions { grid-area: actions; }
-.feedback { grid-area: feedback; }
-.hint { grid-area: hint; }
-
-.pane {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* Onglet de classeur posé sur le bord du cadre */
 .pane-tab {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 2.6rem;
+  min-height: 2.5rem;
 }
 .pane-tab label,
 .pane-label {
   display: inline-block;
-  padding: 0.4rem 0.95rem 0.35rem;
+  padding: 0.35rem 0.9rem 0.3rem;
   border: var(--filet);
   border-bottom: 0;
   border-radius: var(--rayon) var(--rayon) 0 0;
-  background: var(--page);
+  background: #fff;
   font-weight: 700;
   font-size: 1rem;
   position: relative;
   top: 1.5px;
 }
+.pane-preview .pane-label { background: var(--papier-cgu); }
 
-.editor,
-.preview {
-  width: 100%;
-  min-height: 21rem;
+.editeur-cadre {
+  position: relative;
+  display: flex;
+  min-height: 30rem;
+  background: #fff;
   border: var(--filet);
   border-radius: 0 var(--rayon) var(--rayon) var(--rayon);
-  background: var(--page);
 }
-
+.editeur-cadre:focus-within {
+  outline: 3px solid var(--stylo);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--surligneur);
+}
+.gouttiere {
+  flex: none;
+  width: 2.9rem;
+  padding: 1rem 0.55rem 1rem 0;
+  background: #f1f3f1;
+  border-right: 1px solid #d5dbd6;
+  border-radius: 0 0 0 var(--rayon);
+  font: 0.85rem/1.75 var(--code);
+  color: #5b6a71;
+  text-align: right;
+  user-select: none;
+}
+.gouttiere span {
+  display: block;
+  font-size: inherit;
+  line-height: 1.75rem;
+  overflow: hidden;
+}
+.gouttiere span.signalee {
+  color: #fff;
+  background: var(--correction);
+  font-weight: 600;
+  margin-right: -0.55rem;
+  padding-right: 0.55rem;
+}
+.editor,
+.mesure {
+  font-family: var(--code);
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  padding: 1rem 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
 .editor {
   display: block;
-  flex: 1 0 auto;
-  resize: vertical;
-  padding: 1rem 1.1rem;
-  font-size: 1.15rem;
-  line-height: 1.7;
+  flex: 1;
+  min-width: 0;
+  min-height: 30rem;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  background: transparent;
   color: var(--encre);
   caret-color: var(--stylo);
 }
-.editor:focus-visible { border-radius: 0 var(--rayon) var(--rayon) var(--rayon); }
+.editor:focus-visible { outline: none; box-shadow: none; }
+.mesure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
 
+/* ---------- La page de CGU ---------- */
 .preview {
-  flex: 1;
-  background: #fff;
+  width: 100%;
+  height: calc(100vh - 9.5rem);
+  min-height: 24rem;
+  max-height: 46rem;
+  border: var(--filet);
+  border-radius: 0 var(--rayon) var(--rayon) var(--rayon);
+  background: var(--papier-cgu);
+  box-shadow: 3px 4px 0 rgba(28, 43, 51, 0.1);
 }
 /* Focus dans l'aperçu (sur l'iframe ou sur un lien qu'elle contient) */
 .preview:focus,
@@ -573,17 +566,16 @@ mark.slash {
 }
 
 .pane-foot {
-  margin-top: 0.55rem;
+  margin-top: 0.5rem;
   font-size: var(--fs-small);
   color: var(--encre-douce);
   line-height: 1.5;
 }
-.pane-foot.is-heading { color: var(--stylo); font-weight: 700; }
 
 /* État de la sauvegarde, juste sous le code */
 .save-state {
-  margin-top: 0.55rem;
-  padding-left: 1.4rem;
+  margin-top: 0.5rem;
+  padding-left: 1.3rem;
   position: relative;
   font-size: var(--fs-small);
   line-height: 1.45;
@@ -595,13 +587,13 @@ mark.slash {
   position: absolute;
   left: 0.2rem;
   top: 0.38em;
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 50%;
   background: currentColor;
 }
 .save-state.is-warning { color: var(--correction); font-weight: 700; }
-.save-state + .pane-foot { margin-top: 0.3rem; }
+.save-state + .pane-foot { margin-top: 0.25rem; }
 
 kbd {
   display: inline-block;
@@ -616,12 +608,40 @@ kbd {
   line-height: 1.4;
 }
 
+.insecable { white-space: nowrap; }
+
 /* ---------- Boutons ---------- */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
+.actions { display: flex; flex-direction: column; gap: 1rem; }
+.actions-boutons { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
+
+/* La livraison : quand tout est validé, le téléchargement passe devant */
+.livraison {
+  padding: 1.1rem 1.2rem 1.15rem;
+  background: var(--valide-fond);
+  border: 2px solid var(--valide);
+  border-radius: var(--rayon);
+}
+.livraison[hidden] { display: none; }
+.livraison h2 {
+  font-family: var(--code);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.8rem;
+}
+.livraison .btn-download { font-size: 1.2rem; padding: 0.9rem 1.6rem; }
+.replique {
+  margin-top: 0.9rem;
+  max-width: 34em;
+  font-style: italic;
+  line-height: 1.45;
+}
+.replique-auteur {
+  display: block;
+  margin-top: 0.15rem;
+  font-style: normal;
+  font-size: var(--fs-small);
+  color: var(--encre-douce);
 }
 
 .btn {
@@ -771,56 +791,83 @@ kbd {
 
 /* ---------- Pied ---------- */
 .colophon {
-  border-top: var(--filet);
-  padding: 1.1rem 1.5rem 1.5rem;
-  text-align: center;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 1rem 1.5rem 1.5rem;
   font-size: var(--fs-small);
   color: var(--encre-douce);
 }
 
-/* ---------- Téléphone et petites tablettes ---------- */
+/* ---------- Écrans moyens : la demande au-dessus, code et rendu côte à côte ---------- */
+@media (max-width: 1180px) {
+  .atelier {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "ticket   brief"
+      "mission  brief"
+      "code     preview"
+      "actions  preview"
+      "feedback preview"
+      "hint     preview"
+      "exemple  exemple";
+    grid-template-rows: auto 1fr;
+    row-gap: 1.1rem;
+  }
+  .col { display: contents; }
+  .ticket { grid-area: ticket; }
+  .mission { grid-area: mission; }
+  .brief { grid-area: brief; }
+  .pane-code { grid-area: code; }
+  .actions { grid-area: actions; }
+  .feedback { grid-area: feedback; }
+  .hint { grid-area: hint; }
+  .pane-preview { grid-area: preview; position: sticky; top: 1rem; }
+  .exemple { grid-area: exemple; max-width: 44rem; }
+  .editeur-cadre, .editor { min-height: 24rem; }
+}
+
+/* ---------- Téléphone : consigne, éditeur, vérification, rendu ---------- */
 @media (max-width: 760px) {
-  :root { --fs-base: 1.125rem; --fs-lead: 1.2rem; }
+  :root { --fs-base: 1.0625rem; }
+  .barre { padding: 0.75rem 1rem 0; }
+  .progression { width: 100%; justify-content: space-between; }
+  .step { width: 2.6rem; height: 2.6rem; }
 
-  .manual { padding: 1rem 1rem 2.5rem; }
-  .masthead-inner { padding: 0.75rem 1rem; }
+  .atelier {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.75rem 1rem 2.5rem;
+    align-items: stretch;
+  }
+  .col { display: contents; }
+  .pane-preview { position: static; }
+  .ticket { order: 1; }
+  .mission { order: 2; }
+  .brief { order: 3; }
+  .pane-code { order: 4; }
+  .actions { order: 5; }
+  .feedback { order: 6; }
+  .hint { order: 7; }
+  .pane-preview { order: 8; }
+  .exemple { order: 9; }
 
-  .ticket { padding: 0.9rem 1rem 1rem; }
-  .ticket h1 { font-size: 1.5rem; margin-top: 0.4rem; }
-  .ticket-fil { gap: 0.4rem; }
-  .message-texte { line-height: 1.4; }
-  .ticket-statut { margin-bottom: 0.6rem; }
-  .mission { margin-top: 0.8rem; }
+  .ticket { padding: 0 0.95rem 0.95rem; }
+  .ticket-souche { margin: 0 -0.95rem 0.8rem; padding: 0.55rem 0.95rem; }
+  .ticket h1 { font-size: 1.5rem; }
 
-  .stepper ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .step { padding: 0.6rem 0.7rem; gap: 0.55rem; }
-  .step-num { width: 1.75rem; height: 1.75rem; }
+  .editeur-cadre, .editor { min-height: 17rem; }
+  .gouttiere { width: 2.3rem; padding-right: 0.4rem; }
+  .editor, .mesure { font-size: 1rem; line-height: 1.65rem; padding: 0.8rem 0.75rem; }
+  .gouttiere { padding-top: 0.8rem; }
+  .gouttiere span { line-height: 1.65rem; }
+  .preview { height: 22rem; min-height: 0; }
 
   .anatomy { padding: 1.1rem 0.8rem 1rem; }
   .example-code { font-size: 0.88rem; }
   .anatomy-line { font-size: clamp(0.85rem, 3.6vw, 1.15rem); }
   .seg-label { font-size: 0.85rem; }
   .anatomy-render { font-size: 1.45rem; }
-
-  /* Le code arrive juste après le ticket, la consigne juste dessous,
-     puis le rendu. */
-  .atelier {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "ticket"
-      "stepper"
-      "code"
-      "brief"
-      "preview"
-      "actions"
-      "feedback"
-      "hint"
-      "exemple";
-    gap: 1rem;
-  }
-  .editor { min-height: 14rem; font-size: 1rem; }
-  .preview { min-height: 16.5rem; }
-
-  .actions .btn { flex: 1 1 100%; }
+  .actions-boutons .btn { flex: 1 1 100%; }
+  .livraison .btn-download { width: 100%; }
 }

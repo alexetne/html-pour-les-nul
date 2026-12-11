@@ -28,7 +28,7 @@
   const ETAPES = [
     {
       court: "Le titre",
-      titre: "Balise le titre",
+      titre: "Baliser le titre",
       mission: "À toi de livrer cgu.html. Commence par baliser le titre.",
       notion: `En HTML, on entoure un texte de <strong>balises</strong> pour dire au navigateur ce qu’il est. La balise ${c("<h1>")} veut dire «&nbsp;titre principal&nbsp;».`,
       consigne: [
@@ -49,9 +49,8 @@
     },
     {
       court: "L’objet",
-      titre: "Balise l’objet du portail",
-      mission: "Le titre est livré. Balise maintenant l’objet du portail : un sous-titre, puis sa phrase.",
-      echange: "Le titre s’affiche, merci ! Pour la suite, c’est juste la même chose avec d’autres balises.",
+      titre: "Structurer une rubrique",
+      mission: "Le titre est en place. Balise maintenant l’objet du portail : un sous-titre, puis sa phrase.",
       notion: `${c("<h2>")} crée un sous-titre, un cran sous le titre principal. ${c("<p>")} entoure un paragraphe de texte courant.`,
       consigne: [
         `Sur la ligne ${q(TEXTE_OBJET[0])}, tape ${c("<h2>")} tout au début et ${c("</h2>")} juste après le mot ${q("portail")}.`,
@@ -77,9 +76,8 @@
     },
     {
       court: "Les règles",
-      titre: "Mets les règles en liste",
+      titre: "Lister les règles",
       mission: "Il reste les règles d’utilisation : transforme-les en liste à puces.",
-      echange: "Top. Les règles, c’est juste une liste, ça devrait aller vite.",
       notion: `Une liste à puces se construit en deux couches&nbsp;: ${c("<ul>")} entoure toute la liste, et chaque élément est entouré de ${c("<li>")}.`,
       consigne: [
         `Entoure ${q(TEXTE_REGLES[0])} de ${c("<h2>")} et ${c("</h2>")}, comme à l’étape 2.`,
@@ -109,9 +107,8 @@
     },
     {
       court: "Le lien",
-      titre: "Ajoute le lien demandé en recette",
-      mission: "Ajoute en haut du document le lien demandé, et vérifie qu’il mène bien aux règles.",
-      echange: "Retour de recette : il manque juste un lien en haut de page vers les règles d’utilisation. Rien de bloquant.",
+      titre: "Relier le sommaire aux règles",
+      mission: "La recette demande un sommaire : un lien en haut du document qui mène aux règles. C’est le rôle des ancres HTML.",
       notion: `Un lien s’écrit avec ${c("<a>")}. On le complète avec un <strong>attribut</strong>, une précision écrite dans la balise ouvrante sous la forme ${c('nom="valeur"')}. L’attribut ${c("href")} donne la destination du lien, l’attribut ${c("id")} donne un nom à une balise.`,
       consigne: [
         `Repère la ligne ${c("<h2>Règles d’utilisation</h2>")}. Clique juste après ${c("<h2")}, avant le ${c(">")}, et tape un espace puis ${c('id="regles"')}. La ligne devient ${c('<h2 id="regles">Règles d’utilisation</h2>')}.`,
@@ -132,11 +129,8 @@
     },
   ];
 
-  // Dernier échange du ticket, une fois la page complète.
-  const LIVRAISON = {
-    echange: "Recette OK, on publie dès que cgu.html est joint au ticket. C’était juste ça, finalement !",
-    mission: "Ta page est prête. Télécharge cgu.html pour le joindre au ticket.",
-  };
+  // Mission affichée une fois la page complète.
+  const LIVRAISON = { mission: "Les quatre étapes sont validées : télécharge cgu.html et joins-le au ticket." };
 
   /* ---------- Figures d'exemple ---------- */
 
@@ -1296,31 +1290,28 @@
       b.className = "step step-" + s + (i === etat.active ? " is-active" : "");
       b.disabled = s === "a-venir";
       if (i === etat.active) b.setAttribute("aria-current", "step");
+      b.title = `Étape ${i + 1} : ${e.titre} (${LIBELLES[s]})`;
       b.innerHTML =
         `<span class="step-num" aria-hidden="true">${s === "validee" ? "✓" : s === "a-revoir" ? "!" : i + 1}</span>` +
-        `<span class="step-text"><span class="step-name"><span class="sr-only">Étape ${i + 1} : </span>${e.court}</span>` +
-        `<span class="step-state">${LIBELLES[s]}</span></span>`;
+        `<span class="sr-only">Étape ${i + 1} : ${e.court}, ${LIBELLES[s]}</span>`;
       b.addEventListener("click", () => ouvrirEtape(i, true));
       li.appendChild(b);
       ol.appendChild(li);
     });
     if (focusAvant >= 0) ol.querySelectorAll("button")[focusAvant].focus();
-    const n = ETAPES.filter((_, i) => statut(i) === "validee").length;
     const revoir = ETAPES.filter((_, i) => statut(i) === "a-revoir").length;
     $("progression").textContent =
-      `${n} étape${n > 1 ? "s" : ""} validée${n > 1 ? "s" : ""} sur 4` + (revoir ? `, ${revoir} à revoir` : "");
-    $("btn-download").hidden = !pageComplete;
+      `Étape ${etat.active + 1} sur 4 · ${ETAPES[etat.active].titre}` + (revoir ? ` · ${revoir} à revoir` : "");
+    // Page complète : la livraison passe devant, la vérification devient secondaire.
+    $("livraison").hidden = !pageComplete;
+    $("btn-check").className = "btn " + (pageComplete ? "btn-secondary" : "btn-primary");
     afficherTicket();
   }
 
-  // Le ticket suit la progression : dernier échange et mission du moment.
+  // Le ticket suit la progression : retour de recette à l'étape 4, mission du moment.
   function afficherTicket() {
-    const e = pageComplete ? LIVRAISON : ETAPES[etat.active];
-    $("mission").textContent = e.mission;
-    $("ticket-echange").hidden = !e.echange;
-    $("ticket-echange-texte").textContent = e.echange ? `« ${e.echange} »` : "";
-    const n = reussites.filter(Boolean).length;
-    $("ticket-statut").textContent = pageComplete ? "Prêt à livrer" : n || etat.active ? "En cours" : "À faire";
+    $("mission").textContent = (pageComplete ? LIVRAISON : ETAPES[etat.active]).mission;
+    $("recette").hidden = !(etat.active === ETAPES.length - 1 || pageComplete);
   }
 
   function afficherConsigne() {
@@ -1442,23 +1433,27 @@
 
   /* ---------- Aperçu ---------- */
 
+  // Une vraie page de CGU : papier clair, texte composé, titres et liens nets.
+  const SERIF = "Charter,'Bitstream Charter','Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif";
   const STYLE_APERCU = [
-    "html{font-family:Georgia,'Times New Roman',serif;color:#222;background:#fff;scroll-padding-top:12px}",
+    `html{font-family:${SERIF};color:#23201b;background:#fffdf8;scroll-padding-top:14px}`,
     "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
-    "body{margin:0;padding:1rem 1.4rem 1.4rem;line-height:1.5;font-size:17px}",
-    ".portail{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid #e3e3e3;font:600 13px/1.2 system-ui,sans-serif;color:#555}",
-    ".portail span{display:inline-block;width:10px;height:10px;border-radius:2px;background:#2b4a8b}",
-    ".portail em{margin-left:auto;font-weight:400;color:#9a9a9a}",
-    "h1{font-size:1.9em;line-height:1.15;margin:.3em 0 .5em}",
-    "h2{font-size:1.3em;line-height:1.2;margin:1.2em 0 .4em}",
-    "p{margin:.4em 0}",
-    "ul{margin:.4em 0;padding-left:1.4em}",
-    "a{color:#1f3fbf}",
+    "body{margin:0;padding:1.1rem 1.6rem 1.6rem;line-height:1.6;font-size:17px;overflow-wrap:break-word}",
+    "body>*{max-width:34em}",
+    ".mention{margin:0 0 1.4rem;font:13px/1.3 system-ui,sans-serif;color:#6b655a}",
+    "h1{font-size:1.75em;line-height:1.12;letter-spacing:-.01em;margin:.2em 0 .7em}",
+    "h2{font-size:1.18em;line-height:1.25;margin:1.5em 0 .45em;padding-top:.65em;border-top:1px solid #e4ddd0}",
+    "p{margin:.45em 0}",
+    "ul{margin:.45em 0;padding-left:1.3em}",
+    "li{margin:.15em 0}",
+    "li::marker{color:#8a8172}",
+    "a{color:#1f3fbf;text-decoration-thickness:1px;text-underline-offset:.18em}",
+    "a:hover{text-decoration-thickness:2px}",
     "a:focus-visible{outline:3px solid #1f3fbf;outline-offset:3px;border-radius:2px}",
-    ":target{background:#ffe45c;outline:6px solid #ffe45c;border-radius:2px}",
-    // Lignes grises : la suite imaginaire de la page. Elles occupent au moins
+    ":target{background:#ffe45c;box-shadow:0 0 0 .3em #ffe45c;border-top-color:transparent}",
+    // Lignes pâles : la suite imaginaire de la page. Elles occupent au moins
     // la hauteur de l'aperçu, pour qu'un clic sur un lien #… fasse toujours défiler.
-    ".suite{margin-top:1.6rem;min-height:85vh;background:repeating-linear-gradient(to bottom,#efefef 0 9px,transparent 9px 21px) 0 0/86% 100% no-repeat}",
+    ".suite{margin-top:1.8rem;min-height:85vh;background:repeating-linear-gradient(to bottom,#efe9dd 0 8px,transparent 8px 22px) 0 0/80% 100% no-repeat}",
   ].join("");
 
   // L'aperçu ne peut rien charger ni exécuter : iframe sandbox sans scripts,
@@ -1470,7 +1465,7 @@
       "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">" +
       '<base href="about:srcdoc">' +
       "<style>" + STYLE_APERCU + "</style></head><body>" +
-      '<p class="portail"><span aria-hidden="true"></span>Portail de l’équipe<em>Exemple pédagogique de CGU</em></p>' +
+      '<p class="mention">Exemple pédagogique de CGU</p>' +
       htmlPropre +
       '<div class="suite" aria-hidden="true"></div>' +
       "</body></html>"
@@ -1511,52 +1506,36 @@
 
   /* ---------- Export : cgu.html ---------- */
 
+  // Même composition que l'aperçu : le fichier ressemble à ce que l'élève a vu.
   const STYLE_EXPORT = `
     html { scroll-padding-top: 1rem; }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
     body {
       margin: 0;
-      padding: 2rem 1.25rem 3rem;
-      background: #f6f6f2;
-      color: #1f2328;
-      font-family: Georgia, "Times New Roman", serif;
+      padding: 2.5rem 1.25rem 3rem;
+      background: #fffdf8;
+      color: #23201b;
+      font-family: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
       font-size: 1.125rem;
       line-height: 1.65;
     }
-    .page {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 2rem 2.25rem 2.5rem;
-      background: #fff;
-      border: 1px solid #dcdcd4;
-      border-radius: 6px;
-    }
-    .portail {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.25rem 1rem;
-      margin: 0 0 1.5rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid #e3e3dc;
-      font: 600 0.9rem/1.3 system-ui, sans-serif;
-      color: #555;
-    }
-    .portail p { margin: 0; }
-    .mention { font-weight: 400; font-style: italic; color: #777; }
-    h1 { font-size: 2rem; line-height: 1.15; margin: 0.4em 0 0.6em; }
-    h2 { font-size: 1.35rem; line-height: 1.25; margin: 1.6em 0 0.5em; }
+    main { max-width: 36rem; margin: 0 auto; }
+    .mention { margin: 0 0 1.75rem; font: 0.85rem/1.4 system-ui, sans-serif; color: #6b655a; }
+    h1 { font-size: 2.1rem; line-height: 1.12; letter-spacing: -0.01em; margin: 0.2em 0 0.7em; }
+    h2 { font-size: 1.3rem; line-height: 1.25; margin: 1.6em 0 0.5em; padding-top: 0.7em; border-top: 1px solid #e4ddd0; }
     p { margin: 0.5em 0; }
-    ul { margin: 0.5em 0; padding-left: 1.4em; }
+    ul { margin: 0.5em 0; padding-left: 1.3em; }
     li { margin: 0.2em 0; }
-    a { color: #1f3fbf; text-underline-offset: 0.15em; }
-    a:focus-visible { outline: 3px solid #1f3fbf; outline-offset: 2px; }
-    :target { background: #ffe45c; border-radius: 2px; box-shadow: 0 0 0 0.3rem #ffe45c; }
-    footer { max-width: 40rem; margin: 1.25rem auto 0; font: 0.85rem/1.5 system-ui, sans-serif; color: #666; }
-    @media (max-width: 30rem) { .page { padding: 1.25rem 1.1rem 1.75rem; } h1 { font-size: 1.6rem; } }
-    @media print { body { background: #fff; padding: 0; } .page { border: 0; padding: 0; } }`;
+    li::marker { color: #8a8172; }
+    a { color: #1f3fbf; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #1f3fbf; outline-offset: 3px; border-radius: 2px; }
+    :target { background: #ffe45c; box-shadow: 0 0 0 0.3em #ffe45c; border-top-color: transparent; }
+    @media (max-width: 30rem) { body { padding: 1.5rem 1rem 2rem; } h1 { font-size: 1.7rem; } }
+    @media print { body { padding: 0; background: #fff; } }`;
 
-  // Construit un document HTML complet, autonome, à partir du travail de l'élève.
+  // Construit un document HTML complet et autonome : la page de CGU de l'élève
+  // et sa mention pédagogique, rien d'autre.
   function genererPage(code) {
     const net = nettoyer(code);
     const h1 = net.corps.querySelector("h1");
@@ -1567,21 +1546,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${echapper(titre)} – Portail de l’équipe</title>
+  <title>${echapper(titre)}</title>
   <style>${STYLE_EXPORT}
   </style>
 </head>
 <body>
-  <main class="page">
-    <header class="portail">
-      <p>Portail de l’équipe</p>
-      <p class="mention">Exemple pédagogique de CGU</p>
-    </header>
+  <main>
+    <p class="mention">Exemple pédagogique de CGU</p>
     ${contenu}
   </main>
-  <footer>
-    <p>Exemple pédagogique de CGU, écrit dans l’atelier « Coder ses premières CGU en HTML ». Le portail et son équipe sont fictifs.</p>
-  </footer>
 </body>
 </html>
 `;
@@ -1605,8 +1578,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     afficherRetour({
       ok: true,
-      titre: "Ta page cgu.html est téléchargée.",
-      corps: "Tu la trouveras dans ton dossier de téléchargements. Ouvre-la avec un double clic : elle s’affiche dans ton navigateur, et le lien vers les règles fonctionne. Il ne reste qu’à la joindre au ticket WEB-042.",
+      titre: "cgu.html est téléchargé.",
+      corps: "Tu le trouveras dans ton dossier de téléchargements. Ouvre-le avec un double clic : la page s’affiche dans ton navigateur, et le sommaire mène bien aux règles. Il ne reste qu’à joindre le fichier au ticket WEB-042.",
     });
   }
 
@@ -1616,7 +1589,30 @@
   function ajusterHauteur() {
     editeur.style.height = "auto";
     editeur.style.height = editeur.scrollHeight + 4 + "px";
+    numeroter();
   }
+
+  // Numéros de ligne : une ligne de code peut occuper plusieurs lignes à l'écran,
+  // on mesure donc chacune dans une copie invisible de l'éditeur.
+  const gouttiere = $("gouttiere");
+  const mesure = $("mesure");
+  let ligneSignalee = 0;
+  function numeroter() {
+    // Même boîte que l'éditeur (padding compris) : les lignes se coupent au même endroit.
+    mesure.style.width = editeur.clientWidth + "px";
+    mesure.textContent = "";
+    editeur.value.split("\n").forEach((l) => {
+      const d = document.createElement("div");
+      d.textContent = l || "\u200b";
+      mesure.appendChild(d);
+    });
+    gouttiere.innerHTML = Array.from(mesure.children, (d, i) => {
+      const cls = i + 1 === ligneSignalee ? ' class="signalee"' : "";
+      return `<span${cls} style="height:${d.getBoundingClientRect().height}px">${i + 1}</span>`;
+    }).join("");
+  }
+  window.addEventListener("resize", numeroter);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(numeroter);
 
   function rafraichirApercu() {
     const propre = nettoyer(etat.code);
@@ -1627,6 +1623,7 @@
   let minuteur = null;
   function surSaisie() {
     etat.code = editeur.value;
+    ligneSignalee = 0;
     ajusterHauteur();
     rafraichirApercu();
     retour.hidden = true;
@@ -1671,6 +1668,8 @@
       retour.appendChild(x);
     }
 
+    ligneSignalee = !res.ok && res.plage ? editeur.value.slice(0, res.plage[0]).split("\n").length : 0;
+    numeroter();
     if (!res.ok && res.plage) {
       const b = document.createElement("button");
       b.type = "button";
@@ -1718,12 +1717,17 @@
         etat.active = k + 1;
         afficherConsigne();
       } else {
-        res.extra = (res.extra ? res.extra + " " : "") + "Tu peux maintenant garder ton travail avec le bouton « Télécharger ma page de CGU ».";
+        res.extra = (res.extra ? res.extra + " " : "") + "Télécharge cgu.html avec le bouton au-dessus.";
       }
       sauver();
     }
     afficherEtapes();
     afficherRetour(res);
+    if (res.ok && pageComplete) {
+      const b = $("btn-download");
+      b.focus({ preventScroll: true });
+      $("livraison").scrollIntoView({ block: "nearest" });
+    }
   }
 
   /* ---------- Indices ---------- */
@@ -1756,6 +1760,7 @@
     etat = etatInitial();
     editeur.value = etat.code;
     retour.hidden = true;
+    ligneSignalee = 0;
     ajusterHauteur();
     rafraichirApercu();
     recalculer();
