@@ -499,6 +499,29 @@ mark.slash {
 }
 .pane-foot.is-heading { color: var(--stylo); font-weight: 700; }
 
+/* État de la sauvegarde, juste sous le code */
+.save-state {
+  margin-top: 0.55rem;
+  padding-left: 1.4rem;
+  position: relative;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--valide);
+}
+.save-state:empty { display: none; }
+.save-state::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.38em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.save-state.is-warning { color: var(--correction); font-weight: 700; }
+.save-state + .pane-foot { margin-top: 0.3rem; }
+
 kbd {
   display: inline-block;
   min-width: 1.5em;
@@ -544,6 +567,21 @@ kbd {
   color: var(--encre);
 }
 .btn-secondary:hover { background: #fff; }
+
+.btn-download {
+  background: var(--valide);
+  border-color: var(--valide);
+  color: #fff;
+}
+.btn-download:hover { background: #125a32; }
+.btn-download[hidden] { display: none; }
+
+.btn-danger {
+  background: var(--correction);
+  border-color: var(--correction);
+  color: #fff;
+}
+.btn-danger:hover { background: #8f1c13; }
 
 .link-btn {
   font: inherit;
@@ -632,6 +670,22 @@ kbd {
   font-size: var(--fs-small);
 }
 .hint-text { font-style: italic; }
+
+/* ---------- Confirmation avant d'effacer ---------- */
+.confirm {
+  max-width: 32rem;
+  width: calc(100% - 2rem);
+  padding: 1.5rem 1.6rem 1.4rem;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon);
+  background: var(--page);
+  color: var(--encre);
+}
+.confirm::backdrop { background: rgba(28, 43, 51, 0.55); }
+.confirm h2 { margin: 0 0 0.6rem; font-size: 1.5rem; line-height: 1.2; }
+.confirm p { margin: 0 0 1.25rem; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.confirm-actions .btn { flex: 1 1 12rem; }
 
 /* ---------- Pied ---------- */
 .colophon {

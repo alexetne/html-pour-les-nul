@@ -1104,23 +1104,87 @@
   const etatInitial = () => ({ code: TEXTE_DEPART, active: 0, atteinte: 0, validees: [false, false, false, false], indices: [0, 0, 0, 0] });
   let etat = etatInitial();
   let reussites = [false, false, false, false];
+  let pageComplete = false;
 
-  function charger() {
+  /* ---------- Sauvegarde locale ---------- */
+
+  // Le stockage peut être bloqué (réglages stricts, navigation privée) :
+  // l'atelier reste alors utilisable, sans sauvegarde.
+  function testerStockage() {
     try {
-      const brut = localStorage.getItem(CLE_STOCKAGE);
-      if (!brut) return;
-      const s = JSON.parse(brut);
-      if (typeof s.code === "string") etat = Object.assign(etatInitial(), s);
+      const k = CLE_STOCKAGE + "-test";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
     } catch (_) {
-      /* stockage indisponible : on garde l'état de départ */
+      return false;
     }
   }
-  function sauver() {
+  let stockageDispo = testerStockage();
+
+  // Relit le brouillon en se méfiant de son contenu : il a pu être abîmé.
+  function charger() {
+    if (!stockageDispo) return false;
+    let s;
     try {
-      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+      s = JSON.parse(window.localStorage.getItem(CLE_STOCKAGE) || "null");
     } catch (_) {
-      /* navigation privée stricte : la saisie reste en mémoire le temps de la visite */
+      return false;
     }
+    if (!s || typeof s !== "object" || typeof s.code !== "string") return false;
+    const entier = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
+    const e = etatInitial();
+    e.code = s.code;
+    e.atteinte = entier(s.atteinte, ETAPES.length - 1);
+    e.active = Math.min(entier(s.active, ETAPES.length - 1), e.atteinte);
+    e.validees = ETAPES.map((_, i) => Array.isArray(s.validees) && s.validees[i] === true);
+    e.indices = ETAPES.map((x, i) => (Array.isArray(s.indices) ? entier(s.indices[i], x.indices.length) : 0));
+    etat = e;
+    return true;
+  }
+
+  function sauver() {
+    if (!stockageDispo) return;
+    try {
+      window.localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+      if (etatSauvegarde !== "restaure" && etatSauvegarde !== "recommence") afficherSauvegarde("ok");
+    } catch (_) {
+      stockageDispo = false;
+      afficherSauvegarde("indispo");
+    }
+  }
+
+  function effacerBrouillon() {
+    if (!stockageDispo) return;
+    try {
+      window.localStorage.removeItem(CLE_STOCKAGE);
+    } catch (_) {
+      /* rien à effacer */
+    }
+  }
+
+  let etatSauvegarde = "";
+  function afficherSauvegarde(quoi, n) {
+    const el = $("sauvegarde");
+    etatSauvegarde = quoi;
+    el.className = "save-state" + (quoi === "indispo" ? " is-warning" : "");
+    const textes = {
+      ok: "Brouillon enregistré dans ce navigateur. Tu peux fermer l’onglet et reprendre plus tard.",
+      restaure: `Brouillon retrouvé : tu reprends là où tu en étais, avec ${n} exercice${n > 1 ? "s" : ""} réussi${n > 1 ? "s" : ""} sur 4.`,
+      recommence: "Atelier recommencé : le brouillon précédent est effacé.",
+      indispo: "Sauvegarde automatique indisponible dans ce navigateur. L’atelier fonctionne, mais ton code sera perdu si tu fermes l’onglet.",
+    };
+    el.textContent = textes[quoi] || "";
+  }
+
+  // Recalcule les exercices réussis à partir du code réel.
+  function recalculer() {
+    reussites = etatsReels(etat.code);
+    for (let i = 0; i < ETAPES.length && reussites[i]; i++) {
+      etat.validees[i] = true;
+      etat.atteinte = Math.max(etat.atteinte, Math.min(i + 1, ETAPES.length - 1));
+    }
+    pageComplete = verifier(etat.code, ETAPES.length - 1).res.ok;
   }
 
   // Écrit un texte en transformant les passages `entre accents graves` en <code>.
@@ -1166,6 +1230,7 @@
     const revoir = ETAPES.filter((_, i) => statut(i) === "a-revoir").length;
     $("progression").textContent =
       `${n} étape${n > 1 ? "s" : ""} validée${n > 1 ? "s" : ""} sur 4` + (revoir ? `, ${revoir} à revoir` : "");
+    $("btn-download").hidden = !pageComplete;
   }
 
   function afficherConsigne() {
@@ -1218,6 +1283,51 @@
     afficherEtapes();
   }
 
+  /* ---------- Nettoyage : seulement les balises et attributs enseignés ---------- */
+
+  const PERMISES = { h1: ["id"], h2: ["id"], p: ["id"], ul: ["id"], li: ["id"], a: ["id", "href"] };
+  // Balises retirées avec leur contenu (le reste est remplacé par son seul texte).
+  const A_JETER = new Set([
+    "script", "style", "template", "iframe", "frame", "object", "embed", "noscript", "svg", "math", "canvas",
+    "textarea", "select", "option", "button", "input", "form", "img", "picture", "video", "audio", "source",
+    "track", "title", "head", "meta", "link", "base",
+  ]);
+
+  // Analyse le code comme un navigateur, puis le recopie en ne gardant
+  // que h1, h2, p, ul, li et a, avec id et href="#…".
+  function nettoyer(code) {
+    const source = new DOMParser().parseFromString(code, "text/html");
+    const sortie = document.implementation.createHTMLDocument("");
+    const ignores = new Set();
+    const copier = (de, vers) => {
+      de.childNodes.forEach((n) => {
+        if (n.nodeType === Node.TEXT_NODE) {
+          vers.appendChild(sortie.createTextNode(n.data));
+          return;
+        }
+        if (n.nodeType !== Node.ELEMENT_NODE) return;
+        const nom = n.localName;
+        const permis = PERMISES[nom];
+        if (!permis) {
+          ignores.add(`<${nom}>`);
+          if (!A_JETER.has(nom)) copier(n, vers);
+          return;
+        }
+        const el = sortie.createElement(nom);
+        for (const attr of Array.from(n.attributes)) {
+          const v = attr.value;
+          if (!permis.includes(attr.name)) ignores.add(`l’attribut ${attr.name}`);
+          else if (attr.name === "href" && !v.trim().startsWith("#")) ignores.add(`href="${extrait(v, 20)}"`);
+          else el.setAttribute(attr.name, attr.name === "href" ? v.trim() : v);
+        }
+        copier(n, el);
+        vers.appendChild(el);
+      });
+    };
+    copier(source.body, sortie.body);
+    return { html: sortie.body.innerHTML, corps: sortie.body, ignores: Array.from(ignores) };
+  }
+
   /* ---------- Aperçu ---------- */
 
   const STYLE_APERCU = [
@@ -1237,21 +1347,25 @@
     ".suite i{display:block;height:9px;margin:9px 0;border-radius:5px;background:#efefef}",
   ].join("");
 
-  function construireApercu(code) {
+  // L'aperçu ne peut rien charger ni exécuter : iframe sandbox sans scripts,
+  // et une politique de sécurité qui n'autorise que les styles écrits ici.
+  // <base href="about:srcdoc"> permet aux liens #… de rester dans l'aperçu.
+  function construireApercu(htmlPropre) {
     return (
-      '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+      '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">' +
+      "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">" +
+      '<base href="about:srcdoc">' +
       "<style>" + STYLE_APERCU + "</style></head><body>" +
       '<p class="club"><span aria-hidden="true">⚃</span>Club des Dés du Jeudi<em>Exemple pédagogique de CGU</em></p>' +
-      code +
+      htmlPropre +
       '<div class="suite" aria-hidden="true"><i style="width:92%"></i><i style="width:84%"></i><i style="width:60%"></i></div>' +
       "</body></html>"
     );
   }
 
   // Ce que le navigateur comprend du code, dit en mots simples.
-  function decrire(code) {
-    const doc = new DOMParser().parseFromString(code, "text/html");
-    const b = doc.body;
+  function decrire(propre) {
+    const b = propre.corps;
     const n = (sel) => b.querySelectorAll(sel).length;
     const pluriel = (k, un, plusieurs) => `${k} ${k > 1 ? plusieurs : un}`;
     const morceaux = [];
@@ -1269,12 +1383,117 @@
     const lien = b.querySelector('a[href^="#"]');
     if (lien) {
       const cherche = lien.getAttribute("href").slice(1);
-      const cible = cherche ? doc.getElementById(cherche) : null;
+      const cible = cherche ? b.ownerDocument.getElementById(cherche) : null;
       phrase += cible
         ? ` Le lien mène à « ${extrait(cible.textContent, 30)} ».`
         : ` Le lien cherche « ${cherche} », mais aucune balise ne porte id="${cherche}".`;
     }
+    if (propre.ignores.length) {
+      const liste = propre.ignores.slice(0, 4).join(", ") + (propre.ignores.length > 4 ? "…" : "");
+      phrase += ` L’atelier n’affiche que les balises vues ici ; ignoré : ${liste}.`;
+    }
     return phrase;
+  }
+
+  /* ---------- Export : cgu.html ---------- */
+
+  const STYLE_EXPORT = `
+    html { scroll-padding-top: 1rem; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3rem;
+      background: #f6f6f2;
+      color: #1f2328;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.125rem;
+      line-height: 1.65;
+    }
+    .page {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 2rem 2.25rem 2.5rem;
+      background: #fff;
+      border: 1px solid #dcdcd4;
+      border-radius: 6px;
+    }
+    .club {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      margin: 0 0 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e3e3dc;
+      font: 600 0.9rem/1.3 system-ui, sans-serif;
+      color: #555;
+    }
+    .club p { margin: 0; }
+    .mention { font-weight: 400; font-style: italic; color: #777; }
+    h1 { font-size: 2rem; line-height: 1.15; margin: 0.4em 0 0.6em; }
+    h2 { font-size: 1.35rem; line-height: 1.25; margin: 1.6em 0 0.5em; }
+    p { margin: 0.5em 0; }
+    ul { margin: 0.5em 0; padding-left: 1.4em; }
+    li { margin: 0.2em 0; }
+    a { color: #1f3fbf; text-underline-offset: 0.15em; }
+    a:focus-visible { outline: 3px solid #1f3fbf; outline-offset: 2px; }
+    :target { background: #ffe45c; border-radius: 2px; box-shadow: 0 0 0 0.3rem #ffe45c; }
+    footer { max-width: 40rem; margin: 1.25rem auto 0; font: 0.85rem/1.5 system-ui, sans-serif; color: #666; }
+    @media (max-width: 30rem) { .page { padding: 1.25rem 1.1rem 1.75rem; } h1 { font-size: 1.6rem; } }
+    @media print { body { background: #fff; padding: 0; } .page { border: 0; padding: 0; } }`;
+
+  // Construit un document HTML complet, autonome, à partir du travail de l'élève.
+  function genererPage(code) {
+    const net = nettoyer(code);
+    const h1 = net.corps.querySelector("h1");
+    const titre = h1 && h1.textContent.trim() ? propre(h1.textContent) : TEXTE_DEPART;
+    const contenu = net.html.trim().replace(/\n/g, "\n    ").replace(/[ \t]+$/gm, "");
+    return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${echapper(titre)} – Club des Dés du Jeudi</title>
+  <style>${STYLE_EXPORT}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="club">
+      <p>Club des Dés du Jeudi</p>
+      <p class="mention">Exemple pédagogique de CGU</p>
+    </header>
+    ${contenu}
+  </main>
+  <footer>
+    <p>Exemple pédagogique de CGU, écrit dans l’atelier « Coder ses premières CGU en HTML ». Le Club des Dés du Jeudi est un club imaginaire.</p>
+  </footer>
+</body>
+</html>
+`;
+  }
+
+  function telecharger() {
+    // On revérifie au moment du clic : le fichier reflète le code tel qu'il est.
+    recalculer();
+    if (!pageComplete) {
+      afficherEtapes();
+      return;
+    }
+    const fichier = new Blob([genererPage(editeur.value)], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(fichier);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cgu.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    afficherRetour({
+      ok: true,
+      titre: "Ta page cgu.html est téléchargée.",
+      corps: "Tu la trouveras dans ton dossier de téléchargements. Ouvre-la avec un double clic : elle s’affiche dans ton navigateur, avec un sommaire qui fonctionne.",
+    });
   }
 
   /* ---------- Saisie ---------- */
@@ -1285,19 +1504,26 @@
     editeur.style.height = editeur.scrollHeight + 4 + "px";
   }
 
+  function rafraichirApercu() {
+    const propre = nettoyer(etat.code);
+    apercu.srcdoc = construireApercu(propre.html);
+    return propre;
+  }
+
   let minuteur = null;
   function surSaisie() {
     etat.code = editeur.value;
     ajusterHauteur();
-    apercu.srcdoc = construireApercu(etat.code);
+    rafraichirApercu();
     retour.hidden = true;
+    if (etatSauvegarde === "restaure" || etatSauvegarde === "recommence") etatSauvegarde = "";
     clearTimeout(minuteur);
     minuteur = setTimeout(actualiser, 150);
   }
 
   function actualiser() {
-    reussites = etatsReels(etat.code);
-    apercuEtat.textContent = decrire(etat.code);
+    recalculer();
+    apercuEtat.textContent = decrire(nettoyer(etat.code));
     sauver();
     afficherEtapes();
   }
@@ -1363,6 +1589,7 @@
 
   function surVerification() {
     clearTimeout(minuteur);
+    etat.code = editeur.value;
     actualiser();
     const k = etat.active;
     const { res } = verifier(editeur.value, k);
@@ -1375,6 +1602,8 @@
         res.suite = k + 1;
         etat.active = k + 1;
         afficherConsigne();
+      } else {
+        res.extra = (res.extra ? res.extra + " " : "") + "Tu peux maintenant garder ton travail avec le bouton « Télécharger ma page de CGU ».";
       }
       sauver();
     }
@@ -1405,30 +1634,68 @@
     afficherIndice();
   });
 
+  /* ---------- Recommencer l'atelier ---------- */
+
+  function recommencer() {
+    effacerBrouillon();
+    etat = etatInitial();
+    editeur.value = etat.code;
+    retour.hidden = true;
+    ajusterHauteur();
+    rafraichirApercu();
+    recalculer();
+    apercuEtat.textContent = decrire(nettoyer(etat.code));
+    afficherConsigne();
+    afficherEtapes();
+    if (stockageDispo) afficherSauvegarde("recommence");
+    editeur.focus();
+    editeur.setSelectionRange(0, 0);
+  }
+
+  const dialogue = $("dialogue-reset");
+  $("btn-reset").addEventListener("click", () => {
+    if (typeof dialogue.showModal === "function") {
+      dialogue.returnValue = "";
+      dialogue.showModal();
+    } else if (window.confirm("Recommencer l’atelier ? Ton code et ta progression seront effacés de ce navigateur.")) {
+      recommencer();
+    }
+  });
+  // Échap ou « Annuler » ferment la fenêtre sans rien effacer.
+  dialogue.addEventListener("close", () => {
+    if (dialogue.returnValue === "effacer") recommencer();
+  });
+
   /* ---------- Branchements ---------- */
 
   editeur.addEventListener("input", surSaisie);
   $("btn-check").addEventListener("click", surVerification);
-  $("btn-reset").addEventListener("click", () => {
-    if (!window.confirm("Effacer tout ton code et reprendre l’atelier à l’étape 1 ?")) return;
-    etat = etatInitial();
-    editeur.value = etat.code;
-    retour.hidden = true;
+  $("btn-download").addEventListener("click", telecharger);
+  // Dernier enregistrement quand l'onglet se ferme ou passe en arrière-plan.
+  window.addEventListener("pagehide", () => {
+    etat.code = editeur.value;
     sauver();
-    afficherConsigne();
-    surSaisie();
-    editeur.focus();
   });
 
-  charger();
+  const retrouve = charger();
   editeur.value = etat.code;
   ajusterHauteur();
-  apercu.srcdoc = construireApercu(etat.code);
-  reussites = etatsReels(etat.code);
-  apercuEtat.textContent = decrire(etat.code);
+  recalculer();
+  rafraichirApercu();
+  apercuEtat.textContent = decrire(nettoyer(etat.code));
   afficherConsigne();
   afficherEtapes();
+  if (!stockageDispo) afficherSauvegarde("indispo");
+  else if (retrouve) {
+    afficherSauvegarde("restaure", reussites.filter(Boolean).length);
+    sauver();
+  } else afficherSauvegarde("ok");
 
   // Pour les tests : window.__atelier.verifier(code, etape) avec etape de 0 à 3.
-  window.__atelier = { verifier: (code, k) => verifier(code, k).res, etats: etatsReels };
+  window.__atelier = {
+    verifier: (code, k) => verifier(code, k).res,
+    etats: etatsReels,
+    nettoyer: (code) => nettoyer(code).html,
+    page: genererPage,
+  };
 })();

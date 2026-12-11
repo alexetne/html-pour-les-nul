@@ -38,13 +38,13 @@
       <div class="pane pane-code">
         <div class="pane-tab">
           <label for="editeur">Ton code</label>
-          <button type="button" class="link-btn" id="btn-reset">Tout effacer</button>
+          <button type="button" class="link-btn" id="btn-reset" aria-haspopup="dialog">Recommencer l’atelier</button>
         </div>
         <textarea id="editeur" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-          aria-describedby="editeur-aide"></textarea>
+          aria-describedby="sauvegarde editeur-aide"></textarea>
+        <p class="save-state" id="sauvegarde" role="status"></p>
         <p class="pane-foot" id="editeur-aide">
-          Ce code est le même à toutes les étapes, et il reste enregistré dans ce navigateur.
-          Sur un clavier AZERTY, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
+          Ce code est le même aux quatre étapes. Sur un clavier AZERTY, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
           et <kbd>/</kbd> avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>:</kbd>.
         </p>
       </div>
@@ -53,13 +53,15 @@
         <div class="pane-tab">
           <span class="pane-label" id="apercu-titre">Ce qu’affiche le navigateur</span>
         </div>
-        <iframe id="apercu" class="preview" title="Aperçu de ta page" sandbox="" aria-labelledby="apercu-titre"></iframe>
+        <!-- sandbox vide : aucun script ne peut s'exécuter dans l'aperçu -->
+        <iframe id="apercu" class="preview" title="Aperçu de ta page" sandbox="" referrerpolicy="no-referrer" aria-labelledby="apercu-titre"></iframe>
         <p class="pane-foot" id="apercu-etat" aria-live="polite"></p>
       </div>
 
       <div class="actions">
         <button type="button" class="btn btn-primary" id="btn-check">Vérifier mon code</button>
         <button type="button" class="btn btn-secondary" id="btn-hint" aria-controls="indice">Voir un indice</button>
+        <button type="button" class="btn btn-download" id="btn-download" hidden>Télécharger ma page de CGU</button>
       </div>
 
       <div class="feedback" id="retour" role="status" aria-live="polite" hidden></div>
@@ -70,6 +72,20 @@
       </aside>
     </section>
   </main>
+
+  <dialog class="confirm" id="dialogue-reset" aria-labelledby="reset-titre" aria-describedby="reset-texte">
+    <form method="dialog">
+      <h2 id="reset-titre">Recommencer l’atelier&nbsp;?</h2>
+      <p id="reset-texte">
+        Ton code et ta progression seront effacés de ce navigateur. La zone de code reviendra au texte de départ,
+        «&nbsp;Conditions générales d’utilisation&nbsp;». Ce choix est définitif.
+      </p>
+      <div class="confirm-actions">
+        <button type="submit" value="annuler" class="btn btn-secondary" autofocus>Annuler et garder mon code</button>
+        <button type="submit" value="effacer" class="btn btn-danger">Effacer mon code et recommencer</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="colophon">
     <p>Atelier d’initiation. Le Club des Dés du Jeudi est un club imaginaire, inventé pour l’exercice.</p>
