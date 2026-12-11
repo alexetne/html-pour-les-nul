@@ -1,384 +1,1434 @@
 /* ------------------------------------------------------------
    Coder ses premières CGU en HTML
-   Mission 1 : le titre principal
-   Pas de framework : un aperçu en direct, une vérification
-   et des indices progressifs.
+   Un seul document, construit en quatre étapes cumulatives.
+   Pas de framework : analyse du code, aperçu en direct,
+   vérification précise, indices et progression enregistrée.
    ------------------------------------------------------------ */
-(function () {
+(() => {
   "use strict";
 
-  var TEXTE_DEPART = "Conditions générales d’utilisation";
+  const TEXTE_DEPART = "Conditions générales d’utilisation";
+  const CLE_STOCKAGE = "cgu-atelier-v2";
 
-  var editeur = document.getElementById("editeur");
-  var apercu = document.getElementById("apercu");
-  var apercuEtat = document.getElementById("apercu-etat");
-  var btnVerifier = document.getElementById("btn-check");
-  var btnIndice = document.getElementById("btn-hint");
-  var btnReset = document.getElementById("btn-reset");
-  var retour = document.getElementById("retour");
-  var indice = document.getElementById("indice");
-  var indiceNum = document.getElementById("indice-num");
-  var indiceTexte = document.getElementById("indice-texte");
+  /* =========================================================
+     1. Contenu des étapes
+     ========================================================= */
 
-  /* ---------- Aperçu en direct ---------- */
+  const c = (txt) => `<code class="tag">${echapper(txt)}</code>`;
 
-  // Feuille de style de la page du club, affichée dans l'aperçu.
-  var STYLE_APERCU = [
-    "html{font-family:Georgia,'Times New Roman',serif;color:#222;background:#fff}",
-    "body{margin:0;padding:1.1rem 1.4rem 1rem;line-height:1.5;font-size:17px}",
-    ".club{display:flex;align-items:center;gap:.5rem;margin:0 0 1.2rem;padding-bottom:.6rem;border-bottom:1px solid #e3e3e3;",
-    "font:600 13px/1.2 system-ui,sans-serif;color:#555}",
-    ".club span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2b4a8b;color:#fff;font-size:13px}",
-    "h1{font-size:2em;line-height:1.15;margin:.2em 0 .5em}",
-    ".suite{margin-top:1.4rem}",
-    ".suite i{display:block;height:9px;margin:9px 0;border-radius:5px;background:#eeeeee}",
-    ".mention{margin:1.6rem 0 0;font:italic 12px/1.2 system-ui,sans-serif;color:#9a9a9a}"
-  ].join("");
+  const ETAPES = [
+    {
+      court: "Le titre",
+      titre: "Donne un titre à tes CGU",
+      notion: `En HTML, on entoure un texte de <strong>balises</strong> pour dire au navigateur ce qu’il est. La balise ${c("<h1>")} veut dire «&nbsp;titre principal&nbsp;».`,
+      consigne: [
+        `Tape ${c("<h1>")} juste avant «&nbsp;Conditions générales d’utilisation&nbsp;».`,
+        `Tape ${c("</h1>")} juste après.`,
+        "Clique sur «&nbsp;Vérifier mon code&nbsp;».",
+      ],
+      exemple: () => figureAnatomie(),
+      indices: [
+        "Le titre principal se code avec la balise `h1`. Regarde la figure 1 : combien de balises entourent « Mon carnet de jeux », et où sont-elles placées ?",
+        "Place `<h1>` juste avant le mot « Conditions ». La deuxième balise va tout à la fin, après « utilisation » : c’est la même, avec une barre oblique en plus.",
+        "Ton code doit avoir cette forme : `<h1>` puis ton texte puis `</h1>`. Il ne te reste qu’à taper les balises autour du texte.",
+      ],
+      bravo: (T) => ({
+        titre: "Ton titre principal est en place.",
+        corps: "`<h1>` ouvre le titre et `</h1>` le referme : le navigateur l’affiche en grand, en haut de la page du club.",
+      }),
+    },
+    {
+      court: "Le club",
+      titre: "Présente le club",
+      notion: `${c("<h2>")} crée un sous-titre, un cran sous le titre principal. ${c("<p>")} entoure un paragraphe de texte courant.`,
+      consigne: [
+        `Sous ton titre, écris le sous-titre «&nbsp;Objet du site&nbsp;» entre ${c("<h2>")} et ${c("</h2>")}.`,
+        `En dessous, explique en une phrase que le site permet de consulter les soirées jeux du club. Entoure-la de ${c("<p>")} et ${c("</p>")}.`,
+        "Vérifie ton code.",
+      ],
+      matiere: { lignes: ["Objet du site"], ou: "fin", note: "La phrase, c’est toi qui l’écris, avec tes mots." },
+      exemple: () =>
+        figureExemple(
+          2,
+          "<h2>Mes jeux préférés</h2>\n<p>Je note ici les jeux auxquels j’aime jouer le dimanche.</p>",
+          "Dans un carnet de jeux : un sous-titre, puis une phrase qui explique la rubrique."
+        ),
+      indices: [
+        "Un sous-titre s’écrit comme le titre principal, mais avec le chiffre 2. Écris-le sur une nouvelle ligne, sous `</h1>`.",
+        "Sous `</h2>`, écris ta phrase sur une nouvelle ligne, puis entoure-la de `<p>` et `</p>`. Pense à parler des soirées jeux.",
+        "Forme attendue : `<h2>`, « Objet du site », `</h2>`, puis à la ligne `<p>`, ta phrase, `</p>`.",
+      ],
+      bravo: () => ({
+        titre: "Le club est présenté.",
+        corps: "Le navigateur affiche « Objet du site » plus petit que le titre principal, et ta phrase en texte courant.",
+      }),
+    },
+    {
+      court: "Les règles",
+      titre: "Écris les règles du club",
+      notion: `Une liste à puces se construit en deux couches&nbsp;: ${c("<ul>")} entoure toute la liste, et chaque élément est entouré de ${c("<li>")}.`,
+      consigne: [
+        `Sous ta présentation, ajoute le sous-titre «&nbsp;Règles du club&nbsp;» avec ${c("<h2>")}.`,
+        `Écris au moins deux règles, chacune entre ${c("<li>")} et ${c("</li>")}.`,
+        `Entoure toutes les règles de ${c("<ul>")} et ${c("</ul>")}.`,
+      ],
+      matiere: {
+        lignes: ["Règles du club", "Respecter les autres joueurs", "Ranger les jeux après la partie"],
+        ou: "fin",
+        note: "Tu peux reformuler ces règles ou en ajouter d’autres.",
+      },
+      exemple: () =>
+        figureExemple(
+          3,
+          "<h2>À apporter</h2>\n<ul>\n  <li>Des dés</li>\n  <li>Un crayon</li>\n</ul>",
+          "Toute la liste est dans <ul>, et chaque puce dans son propre <li>."
+        ),
+      indices: [
+        "Commence par le sous-titre « Règles du club » : il s’écrit exactement comme « Objet du site » à l’étape 2.",
+        "Entoure chaque règle de `<li>` et `</li>`. Ensuite, écris `<ul>` sur la ligne au-dessus de la première règle, et `</ul>` sous la dernière.",
+        "Forme attendue : `<ul>`, puis une ligne `<li>`…`</li>` par règle, puis `</ul>`. Les `<li>` sont à l’intérieur de la liste.",
+      ],
+      bravo: (T) => {
+        const n = T.ctx.lis ? T.ctx.lis.length : 2;
+        return {
+          titre: "Les règles sont en liste.",
+          corps: `\`<ul>\` crée la liste et chaque \`<li>\` ajoute une puce : ta liste en compte ${n}.`,
+        };
+      },
+    },
+    {
+      court: "Le lien",
+      titre: "Relie le sommaire aux règles",
+      notion: `Un lien s’écrit avec ${c("<a>")}. On le complète avec un <strong>attribut</strong>, une précision écrite dans la balise ouvrante sous la forme ${c('nom="valeur"')}. L’attribut ${c("href")} donne la destination du lien, l’attribut ${c("id")} donne un nom à une balise.`,
+      consigne: [
+        `Dans la balise ouvrante du titre «&nbsp;Règles du club&nbsp;», ajoute ${c('id="regles"')}.`,
+        `Tout en haut de ton code, crée le lien ${c('<a href="#regles">Règles du club</a>')}.`,
+        "Vérifie, puis clique sur le lien dans l’aperçu.",
+      ],
+      matiere: { lignes: ["Règles du club"], ou: "debut", note: "Ce texte deviendra le lien de ton sommaire." },
+      exemple: () => figureLien(),
+      indices: [
+        "Commence par la destination : dans `<h2>` de « Règles du club », ajoute un espace puis `id=\"regles\"`, juste avant le `>`.",
+        "Tout en haut de ton code, sur une nouvelle ligne, écris un lien `<a>` dont l’attribut `href` vaut `#regles`, puis ferme-le avec `</a>`.",
+        "Le mot après # dans `href` et le mot dans `id` doivent être identiques, lettre pour lettre, sans accent ni majuscule en trop.",
+      ],
+      bravo: (T) => ({
+        titre: "Ta page de CGU est complète.",
+        corps: `Le lien \`href="#${T.ctx.cible || "regles"}"\` mène bien au titre « ${extrait(textOf(T.ctx.regles), 40)} ». Clique dessus dans l’aperçu : le navigateur descend jusqu’au titre et le surligne.`,
+      }),
+    },
+  ];
 
-  function construireApercu(code) {
-    return (
-      "<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\">" +
-      "<style>" + STYLE_APERCU + "</style></head><body>" +
-      "<p class=\"club\"><span aria-hidden=\"true\">⚃</span>Club des Dés du Jeudi</p>" +
-      "<div class=\"contenu\">" + code + "</div>" +
-      "<div class=\"suite\" aria-hidden=\"true\"><i style=\"width:92%\"></i><i style=\"width:84%\"></i><i style=\"width:60%\"></i></div>" +
-      "<p class=\"mention\">Exemple pédagogique de CGU</p>" +
-      "</body></html>"
+  /* ---------- Figures d'exemple ---------- */
+
+  function figureAnatomie() {
+    return `
+      <figure class="anatomy" aria-labelledby="fig-legende">
+        <p class="anatomy-kicker">Exemple</p>
+        <div class="anatomy-line">
+          <span class="seg seg-open"><code>&lt;h1&gt;</code><span class="brace" aria-hidden="true"></span><span class="seg-label">ouvre</span></span>
+          <span class="seg seg-content"><code>Mon carnet de jeux</code><span class="brace" aria-hidden="true"></span><span class="seg-label">le contenu</span></span>
+          <span class="seg seg-close"><code>&lt;<mark class="slash">/</mark>h1&gt;</code><span class="brace" aria-hidden="true"></span><span class="seg-label">ferme</span></span>
+        </div>
+        <p class="anatomy-render" aria-hidden="true">Mon carnet de jeux</p>
+        <figcaption id="fig-legende"><span class="fig-num">Fig. 1.</span>
+          La balise s’ouvre, entoure le contenu, puis se referme. La fermeture contient une barre oblique ${c("/")}.
+        </figcaption>
+      </figure>`;
+  }
+
+  function figureExemple(num, code, legende) {
+    return `
+      <figure class="anatomy example" aria-labelledby="fig-legende">
+        <p class="anatomy-kicker">Exemple</p>
+        <pre class="example-code"><code>${colorer(code)}</code></pre>
+        <div class="mini-page" aria-hidden="true">${code}</div>
+        <figcaption id="fig-legende"><span class="fig-num">Fig. ${num}.</span> ${echapper(legende)}</figcaption>
+      </figure>`;
+  }
+
+  function figureLien() {
+    const code = '<a href="#scores">Voir les scores</a>\n…\n<h2 id="scores">Scores</h2>';
+    return `
+      <figure class="anatomy example example-link" aria-labelledby="fig-legende">
+        <p class="anatomy-kicker">Exemple</p>
+        <pre class="example-code"><code>${colorer(code)}</code></pre>
+        <p class="route-title">Quand on clique, le navigateur :</p>
+        <ol class="route">
+          <li>lit la destination du lien, ${c("#scores")}. Le ${c("#")} veut dire «&nbsp;dans cette page&nbsp;»&nbsp;;</li>
+          <li>cherche la balise qui porte ${c('id="scores"')}&nbsp;;</li>
+          <li>fait défiler la page jusqu’à elle.</li>
+        </ol>
+        <figcaption id="fig-legende"><span class="fig-num">Fig. 4.</span>
+          Le mot après ${c("#")} et le mot dans ${c("id")} sont identiques : c’est ce qui relie les deux.
+        </figcaption>
+      </figure>`;
+  }
+
+  function echapper(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Colore les balises d'un exemple : balises en bleu, valeurs d'attribut surlignées.
+  function colorer(code) {
+    return echapper(code).replace(/&lt;(\/?)([a-z0-9]+)((?:\s+[a-z-]+=&quot;[^&]*&quot;)*)&gt;/g, (m, slash, nom, attrs) => {
+      const a = attrs.replace(/([a-z-]+)=&quot;([^&]*)&quot;/g, '<span class="tk-attr">$1</span>=&quot;<span class="tk-val">$2</span>&quot;');
+      return `<span class="tk">&lt;${slash}${nom}</span>${a}<span class="tk">&gt;</span>`;
+    });
+  }
+
+  /* =========================================================
+     2. Analyse du document
+     Un petit analyseur qui garde la position de chaque balise
+     dans le code, pour pouvoir dire « regarde la ligne 4 ».
+     ========================================================= */
+
+  const VIDES = new Set(["br", "hr", "img", "input", "meta", "link", "wbr"]);
+  const CONNUES = new Set(
+    ("a abbr article aside b blockquote br caption code dd div dl dt em figcaption figure footer " +
+      "h1 h2 h3 h4 h5 h6 header hr i img li main mark nav ol p pre section small span strong sub sup " +
+      "table tbody td th thead tr u ul time").split(" ")
+  );
+  const TITRES = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+  // Balises qui ne peuvent contenir que du texte (et des balises de texte).
+  const TEXTE_SEUL = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "strong", "em", "b", "i", "span"]);
+  const BLOCS = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "li", "nav", "div", "section", "header", "footer", "main", "article", "aside"]);
+  const REFERMABLES = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "a", "ul", "ol"]);
+
+  const RE_BALISE = /<(\/)?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'=<>`]+))?)*)\s*(\/)?>/y;
+  const RE_ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+  function analyser(src) {
+    const racine = { type: "el", name: "#racine", attrs: {}, children: [], start: 0, end: src.length };
+    const pile = [racine];
+    const erreurs = []; // erreurs d'écriture : chevrons, barres, guillemets
+    const elements = [];
+    const textes = [];
+    let debutTexte = 0;
+    let i = 0;
+
+    const sommet = () => pile[pile.length - 1];
+
+    const ajouterTexte = (fin) => {
+      if (fin > debutTexte) {
+        const t = { type: "text", text: src.slice(debutTexte, fin), start: debutTexte, end: fin, parent: sommet() };
+        sommet().children.push(t);
+        textes.push(t);
+      }
+    };
+
+    const fermer = (el, fin, err) => {
+      if (err && !el.err) el.err = err;
+      el.end = fin;
+      pile.pop();
+    };
+
+    while (i < src.length) {
+      const car = src[i];
+
+      if (car === "<") {
+        if (src.startsWith("<!--", i)) {
+          ajouterTexte(i);
+          const f = src.indexOf("-->", i + 4);
+          i = f === -1 ? src.length : f + 3;
+          debutTexte = i;
+          continue;
+        }
+        RE_BALISE.lastIndex = i;
+        const m = RE_BALISE.exec(src);
+        if (m) {
+          ajouterTexte(i);
+          traiterBalise(m, i, i + m[0].length);
+          i += m[0].length;
+          debutTexte = i;
+          continue;
+        }
+        ajouterTexte(i);
+        const d = diagnostiquer(src, i);
+        erreurs.push(d);
+        i = d.reprise;
+        debutTexte = i;
+        continue;
+      }
+
+      if (car === ">") {
+        const avant = src.slice(Math.max(0, i - 8), i).split("\n").pop();
+        const nom = avant.match(/(\/?[a-zA-Z][a-zA-Z0-9]*)$/);
+        erreurs.push({
+          type: "sans-ouverture",
+          start: i - (nom ? nom[1].length : 0),
+          end: i + 1,
+          morceau: (nom ? nom[1] : "") + ">",
+        });
+      }
+      i++;
+    }
+    ajouterTexte(src.length);
+    while (pile.length > 1) fermer(sommet(), src.length, { type: "jamais-fermee" });
+
+    function traiterBalise(m, debut, fin) {
+      const fermante = !!m[1];
+      const nom = m[2].toLowerCase();
+      const brut = m[0];
+
+      if (fermante) {
+        let j = pile.length - 1;
+        while (j > 0 && pile[j].name !== nom) j--;
+        if (j > 0) {
+          while (pile.length - 1 > j) fermer(sommet(), debut, { type: "non-fermee-avant", parentNom: nom, pos: debut });
+          const el = sommet();
+          el.closeStart = debut;
+          el.closeRaw = brut;
+          if (m[2] !== nom) el.majuscules = true;
+          fermer(el, fin);
+          return;
+        }
+        const s = sommet();
+        if (s !== racine && REFERMABLES.has(s.name) && REFERMABLES.has(nom)) {
+          s.closeStart = debut;
+          s.closeRaw = brut;
+          fermer(s, fin, { type: "melange", ferme: nom, pos: debut, posFin: fin });
+          return;
+        }
+        erreurs.push({ type: "fermeture-seule", nom, start: debut, end: fin, morceau: brut });
+        return;
+      }
+
+      // Balise ouvrante
+      const attrs = {};
+      const attrList = [];
+      let a;
+      RE_ATTR.lastIndex = 0;
+      while ((a = RE_ATTR.exec(m[3])) !== null) {
+        if (!a[0]) { RE_ATTR.lastIndex++; continue; }
+        const val = a[2] !== undefined ? a[2] : a[3] !== undefined ? a[3] : a[4];
+        attrs[a[1].toLowerCase()] = val === undefined ? null : val;
+        attrList.push({ nom: a[1].toLowerCase(), val: val === undefined ? null : val });
+      }
+
+      if (nom === "h" && attrList.length && /^\d$/.test(attrList[0].nom)) {
+        erreurs.push({ type: "espace-nom", start: debut, end: fin, morceau: brut });
+        return;
+      }
+      const courbes = attrList.find((x) => x.val && /[“”«»„‘’]/.test(x.val));
+      if (courbes) {
+        erreurs.push({ type: "guillemets-courbes", start: debut, end: fin, morceau: brut });
+        return;
+      }
+
+      const el = {
+        type: "el", name: nom, attrs, attrList, children: [], start: debut, openEnd: fin, end: fin,
+        raw: brut, majuscules: m[2] !== nom, parent: null,
+      };
+      if (!CONNUES.has(nom)) el.err = { type: "inconnue" };
+
+      // Le navigateur referme tout seul certaines balises : on le signale.
+      let s = sommet();
+      if (s !== racine && s.name === nom && (TEXTE_SEUL.has(nom) || nom === "li")) {
+        fermer(s, debut, { type: "rouverte", suivante: el });
+      } else {
+        while (s !== racine && BLOCS.has(nom) && TEXTE_SEUL.has(s.name)) {
+          fermer(s, debut, { type: "non-fermee-avant-bloc", suivanteNom: nom, pos: debut });
+          s = sommet();
+        }
+      }
+      el.parent = sommet();
+      sommet().children.push(el);
+      elements.push(el);
+      if (!VIDES.has(nom) && !m[4]) pile.push(el);
+    }
+
+    return { src, racine, elements, textes, erreurs, ctx: {} };
+  }
+
+  function diagnostiquer(src, i) {
+    const gt = src.indexOf(">", i + 1);
+    const lt = src.indexOf("<", i + 1);
+    const nl = src.indexOf("\n", i);
+    if (gt === -1 || (lt !== -1 && lt < gt) || (nl !== -1 && nl < gt)) {
+      const fin = Math.min(...[lt, nl, src.length].filter((x) => x > i));
+      const morceau = src.slice(i, fin);
+      if (/^<\s*\\/.test(morceau)) return { type: "barre-inverse", start: i, end: fin, morceau, reprise: i + 1 };
+      return { type: "sans-fermeture", start: i, end: fin, morceau, reprise: i + 1 };
+    }
+    const morceau = src.slice(i, gt + 1);
+    let type = "mal-ecrite";
+    if (/\\/.test(morceau)) type = "barre-inverse";
+    else if (/^<\s*\/?\s*>$/.test(morceau)) type = "vide";
+    else if (/^<\/\s+/.test(morceau)) type = "espace-apres-barre";
+    else if (/^<\s+/.test(morceau)) type = "espace-apres-chevron";
+    else if (/[“”«»„]/.test(morceau)) type = "guillemets-courbes";
+    else if ((morceau.match(/"/g) || []).length % 2 === 1) type = "guillemet-seul";
+    return { type, start: i, end: gt + 1, morceau, reprise: gt + 1 };
+  }
+
+  /* ---------- Outils de lecture ---------- */
+
+  function textOf(el) {
+    if (!el) return "";
+    if (el.type === "text") return el.text;
+    return el.children.map(textOf).join("");
+  }
+  const propre = (s) => s.replace(/\s+/g, " ").trim();
+  function normaliser(s) {
+    return s
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[’‘`´]/g, "'")
+      .toLowerCase()
+      .replace(/[^a-z0-9']+/g, " ")
+      .trim();
+  }
+  function extrait(txt, max) {
+    const t = propre(txt);
+    return t.length > max ? t.slice(0, max - 1) + "…" : t;
+  }
+  const ligne = (T, pos) => T.src.slice(0, pos).split("\n").length;
+  const ouv = (nom) => "<" + nom + ">";
+  const ferm = (nom) => "</" + nom + ">";
+  const parNom = (T, nom) => T.elements.filter((e) => e.name === nom);
+  const titresDe = (T) => T.elements.filter((e) => TITRES.has(e.name));
+  const dans = (el, nom) => {
+    for (let p = el.parent; p; p = p.parent) if (p.name === nom) return true;
+    return false;
+  };
+  // Plage d'un texte sans ses espaces autour.
+  function plageTexte(t) {
+    const avant = t.text.length - t.text.replace(/^\s+/, "").length;
+    const apres = t.text.length - t.text.replace(/\s+$/, "").length;
+    return [t.start + avant, t.end - apres];
+  }
+  // Textes posés directement dans le document, hors de toute balise.
+  const textesLibres = (T) => T.textes.filter((t) => t.parent === T.racine && t.text.trim());
+
+  // Cherche où se trouve un texte attendu (dans une balise ou hors balise).
+  function trouverTexte(T, aiguille, exclure) {
+    const n = normaliser(aiguille);
+    const candidats = T.elements.filter(
+      (e) => !(exclure && (exclure(e) || anc(e, exclure))) && normaliser(textOf(e)).includes(n)
+    );
+    const profonds = candidats.filter((e) => !e.children.some((k) => k.type === "el" && candidats.includes(k)));
+    const libre = textesLibres(T).find((t) => normaliser(t.text).includes(n));
+    const el = profonds[0];
+    if (el && libre) return el.start < libre.start ? { el } : { texte: libre };
+    if (el) return { el };
+    if (libre) return { texte: libre };
+    return null;
+  }
+  function anc(e, pred) {
+    for (let p = e.parent; p; p = p.parent) if (p.type === "el" && pred(p)) return true;
+    return false;
+  }
+
+  /* =========================================================
+     3. Messages d'erreur
+     Les passages `entre accents graves` s'affichent comme du code.
+     ========================================================= */
+
+  const rate = (titre, corps, plage, extra) => ({ ok: false, titre, corps, plage, extra: extra || "" });
+
+  function messageSyntaxe(T, e) {
+    const L = ligne(T, e.start);
+    const m = extrait(e.morceau || "", 36);
+    switch (e.type) {
+      case "barre-inverse":
+        return rate(
+          `Ligne ${L} : mauvaise barre dans la balise.`,
+          "La fermeture s’écrit avec la barre oblique `/` (Maj + : sur un clavier AZERTY), pas la barre inverse `\\`. Exemple : `</h1>`.",
+          [e.start, e.end]
+        );
+      case "sans-fermeture":
+        return rate(
+          `Ligne ${L} : une balise n’est pas terminée.`,
+          `Le morceau \`${m}\` commence par < mais aucun > ne le termine. Ajoute > juste après le nom de la balise, comme dans \`<h2>\`.`,
+          [e.start, e.end]
+        );
+      case "sans-ouverture":
+        return rate(
+          `Ligne ${L} : il manque un chevron <.`,
+          `Le morceau \`${m}\` se termine par > mais ne commence pas par <. Ajoute < devant pour obtenir une balise complète.`,
+          [e.start, e.end]
+        );
+      case "vide":
+        return rate(`Ligne ${L} : une balise est vide.`, `\`${m}\` ne contient aucun nom. Écris le nom de la balise entre < et >, par exemple \`<p>\`.`, [e.start, e.end]);
+      case "espace-apres-barre":
+      case "espace-apres-chevron":
+      case "espace-nom":
+        return rate(
+          `Ligne ${L} : un espace s’est glissé dans la balise.`,
+          `Dans \`${m}\`, colle le nom de la balise au chevron et à la barre : \`${m.replace(/\s+/g, "")}\`.`,
+          [e.start, e.end]
+        );
+      case "guillemets-courbes":
+        return rate(
+          `Ligne ${L} : ces guillemets ne conviennent pas.`,
+          `Dans \`${m}\`, la valeur doit être entre guillemets droits \`"\` (touche 3 du clavier AZERTY), pas entre « » ni “ ”.`,
+          [e.start, e.end]
+        );
+      case "guillemet-seul":
+        return rate(
+          `Ligne ${L} : il manque un guillemet.`,
+          `Dans \`${m}\`, la valeur doit être entourée de deux guillemets droits, un avant et un après : \`id="regles"\`.`,
+          [e.start, e.end]
+        );
+      case "fermeture-seule":
+        if (T.elements.some((x) => x.name === e.nom && x.start > e.start)) {
+          return rate(
+            `Ligne ${L} : les balises sont inversées.`,
+            `\`${e.morceau}\` arrive avant \`${ouv(e.nom)}\`. La balise d’ouverture se place au début du texte, la fermeture à la fin.`,
+            [e.start, e.end]
+          );
+        }
+        return rate(
+          `Ligne ${L} : \`${e.morceau}\` ne ferme rien.`,
+          `Aucune balise \`${ouv(e.nom)}\` n’est ouverte avant. Ajoute \`${ouv(e.nom)}\` au début du texte concerné, ou retire \`${e.morceau}\`.`,
+          [e.start, e.end]
+        );
+      default:
+        return rate(`Ligne ${L} : une balise est mal écrite.`, `Relis \`${m}\` : une balise s’écrit \`<nom>\` ou \`<nom attribut="valeur">\`.`, [e.start, e.end]);
+    }
+  }
+
+  function messageElement(T, el) {
+    const e = el.err;
+    const L = ligne(T, el.start);
+    const tag = el.raw || ouv(el.name);
+    const contenu = extrait(textOf(el), 34);
+    switch (e.type) {
+      case "inconnue": {
+        const n = el.name;
+        let conseil = "Vérifie son orthographe.";
+        if (/^(titre|title|t1|head|titreprincipal)$/.test(n)) conseil = "Les balises sont des abréviations anglaises : le titre principal s’écrit `<h1>` (heading 1).";
+        else if (/^(soustitre|subtitle|st|t2|stitre)$/.test(n)) conseil = "Un sous-titre s’écrit `<h2>`.";
+        else if (/^(liste|list|puces|lst)$/.test(n)) conseil = "Une liste à puces s’écrit `<ul>`, et chaque élément `<li>`.";
+        else if (/^(puce|item|element|regle|elem)$/.test(n)) conseil = "Chaque élément d’une liste s’écrit `<li>`.";
+        else if (/^(lien|ancre|href)$/.test(n)) conseil = "Un lien s’écrit `<a href=\"…\">`.";
+        else if (/^(paragraphe|para|texte|phrase)$/.test(n)) conseil = "Un paragraphe s’écrit `<p>`.";
+        return rate(`Ligne ${L} : la balise \`${ouv(n)}\` n’existe pas en HTML.`, conseil, [el.start, el.openEnd]);
+      }
+      case "rouverte": {
+        const suiv = e.suivante;
+        if (suiv && TITRES.has(el.name) && !textOf(suiv).trim()) {
+          return rate(
+            `Ligne ${ligne(T, suiv.start)} : tu as écrit deux fois \`${ouv(el.name)}\`.`,
+            `La seconde balise doit refermer le titre : ajoute une barre oblique pour obtenir \`${ferm(el.name)}\`.`,
+            [suiv.start, suiv.openEnd]
+          );
+        }
+        if (el.name === "li") {
+          return rate(
+            `Ligne ${L} : la règle « ${contenu} » n’est pas fermée.`,
+            "Un nouveau `<li>` commence avant que le précédent soit fermé. Ajoute `</li>` à la fin de cette règle.",
+            [el.start, el.end]
+          );
+        }
+        return rate(
+          `Ligne ${L} : \`${tag}\` n’est pas fermée.`,
+          `Une nouvelle balise \`${ouv(el.name)}\` commence avant la fermeture de la précédente. Ajoute \`${ferm(el.name)}\` après « ${contenu} ».`,
+          [el.start, el.end]
+        );
+      }
+      case "melange":
+        return rate(
+          `Ligne ${L} : la balise s’ouvre avec \`${ouv(el.name)}\` mais se ferme avec \`${ferm(e.ferme)}\`.`,
+          `L’ouverture et la fermeture doivent porter le même nom. Remplace \`${ferm(e.ferme)}\` par \`${ferm(el.name)}\`, ou l’inverse.`,
+          [el.start, e.posFin]
+        );
+      case "non-fermee-avant":
+        return rate(
+          `Ligne ${L} : \`${tag}\` n’est pas fermée.`,
+          `Ajoute \`${ferm(el.name)}\` après « ${contenu} », avant \`${ferm(e.parentNom)}\`.`,
+          [el.start, el.end]
+        );
+      case "non-fermee-avant-bloc":
+        return rate(
+          `Ligne ${L} : \`${tag}\` n’est jamais fermée.`,
+          `Ajoute \`${ferm(el.name)}\` juste après « ${contenu} », avant la balise \`${ouv(e.suivanteNom)}\` qui suit.`,
+          [el.start, el.end]
+        );
+      default:
+        if (el.name === "ul" || el.name === "ol") {
+          return rate(
+            `Ligne ${L} : la liste \`${tag}\` n’est jamais fermée.`,
+            `Ajoute \`${ferm(el.name)}\` sur une nouvelle ligne, après le dernier \`</li>\`.`,
+            [el.start, el.openEnd]
+          );
+        }
+        return rate(
+          `Ligne ${L} : \`${tag}\` n’est jamais fermée.`,
+          `Ajoute \`${ferm(el.name)}\` juste après « ${contenu || "son texte"} ».`,
+          [el.start, el.openEnd],
+          "L’aperçu peut sembler correct, car le navigateur devine la suite. Mais tout ce que tu écriras ensuite risque d’entrer dans cette balise."
+        );
+    }
+  }
+
+  // Explique où se trouve un texte attendu quand la bonne balise manque.
+  function messagePlacement(T, trouve, libelle, voulu) {
+    if (trouve.texte) {
+      const [s, f] = plageTexte(trouve.texte);
+      return rate(
+        `Ligne ${ligne(T, s)} : « ${libelle} » n’est dans aucune balise.`,
+        `Le navigateur l’affiche comme du texte simple. Entoure-le de \`${ouv(voulu)}\` et \`${ferm(voulu)}\`.`,
+        [s, f]
+      );
+    }
+    const el = trouve.el;
+    const L = ligne(T, el.start);
+    if (el.err && el.err.type === "inconnue") return messageElement(T, el);
+    if (TITRES.has(el.name)) {
+      const corps =
+        voulu === "h1"
+          ? `\`${ouv(el.name)}\` sert aux sous-titres. Le titre principal s’écrit avec \`<h1>\` (le chiffre 1).`
+          : el.name === "h1"
+          ? "`<h1>` est réservé au titre principal, et il n’y en a qu’un par page. Pour un sous-titre, utilise `<h2>`."
+          : `\`${ouv(el.name)}\` est un niveau de titre plus petit. Pour ce sous-titre, utilise \`<h2>\`.`;
+      return rate(`Ligne ${L} : « ${libelle} » n’a pas le bon niveau de titre.`, corps, [el.start, el.openEnd]);
+    }
+    if (el.name === "p") {
+      return rate(
+        `Ligne ${L} : « ${libelle} » est dans un paragraphe.`,
+        `Avec \`<p>\`, le navigateur l’affiche comme du texte courant. Remplace \`<p>\` et \`</p>\` par \`${ouv(voulu)}\` et \`${ferm(voulu)}\`.`,
+        [el.start, el.openEnd]
+      );
+    }
+    return rate(
+      `Ligne ${L} : « ${libelle} » est dans \`${ouv(el.name)}\`.`,
+      `Ce texte doit être entouré de \`${ouv(voulu)}\` et \`${ferm(voulu)}\`.`,
+      [el.start, el.openEnd]
     );
   }
 
-  function mettreAJourApercu() {
-    var code = editeur.value;
-    // L'iframe est en sandbox sans scripts : le code saisi ne peut rien exécuter.
-    apercu.srcdoc = construireApercu(code);
+  /* =========================================================
+     4. Vérifications de chaque étape
+     Chaque fonction renvoie null si l'étape est réussie,
+     sinon un retour précis.
+     ========================================================= */
 
-    // Ce que le navigateur comprend, dit en mots simples.
-    var doc = new DOMParser().parseFromString(code, "text/html");
-    var titres = doc.body.querySelectorAll("h1");
-    var autres = doc.body.querySelectorAll("*");
-    var texte = doc.body.textContent.trim();
-
-    if (!texte && !autres.length) {
-      apercuEtat.textContent = "La page est vide pour l’instant.";
-      apercuEtat.classList.remove("is-heading");
-    } else if (titres.length === 1) {
-      apercuEtat.textContent = "Le navigateur voit un titre principal : il l’affiche en grand et en gras.";
-      apercuEtat.classList.add("is-heading");
-    } else if (titres.length > 1) {
-      apercuEtat.textContent = "Le navigateur voit " + titres.length + " titres principaux.";
-      apercuEtat.classList.add("is-heading");
-    } else if (autres.length) {
-      apercuEtat.textContent = "Le navigateur voit une balise, mais ce n’est pas encore un titre principal.";
-      apercuEtat.classList.remove("is-heading");
-    } else {
-      apercuEtat.textContent = "Le navigateur voit du texte simple, sans balise.";
-      apercuEtat.classList.remove("is-heading");
-    }
+  function siErreur(T, ...els) {
+    for (const el of els) if (el && el.err) return messageElement(T, el);
+    return null;
   }
 
-  /* ---------- Vérification ---------- */
-
-  function normaliser(txt) {
-    return txt
-      .replace(/[’‘`´]/g, "'")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
+  function verifierEtape1(T) {
+    const h1s = parNom(T, "h1");
+    if (!h1s.length) {
+      if (!T.src.trim()) {
+        return rate("La zone de code est vide.", `Écris le texte \`${TEXTE_DEPART}\`, puis entoure-le de \`<h1>\` et \`</h1>\`.`);
+      }
+      const trouve = trouverTexte(T, "conditions", (e) => e.name === "a");
+      if (T.src.indexOf("<") === -1 && T.src.indexOf(">") === -1) {
+        return rate("Pas encore de balise.", "Pour l’instant, c’est du texte simple. Ajoute `<h1>` tout au début, avant le premier mot.", [0, 0]);
+      }
+      if (trouve) return messagePlacement(T, trouve, extrait(textOf(trouve.el || trouve.texte), 40), "h1");
+      return rate("Ta page n’a pas encore de titre principal.", `Écris \`${TEXTE_DEPART}\` en haut de ton code et entoure-le de \`<h1>\` et \`</h1>\`.`);
+    }
+    const h1 = h1s[0];
+    const e = siErreur(T, h1);
+    if (e) return e;
+    if (h1s.length > 1) {
+      const autre = h1s[1];
+      return rate(
+        `Ligne ${ligne(T, autre.start)} : un deuxième titre principal.`,
+        `Une page n’a qu’un seul \`<h1>\` : il est déjà utilisé ligne ${ligne(T, h1.start)}. Pour un sous-titre, utilise \`<h2>\`.`,
+        [autre.start, autre.openEnd]
+      );
+    }
+    if (!textOf(h1).trim()) {
+      return rate(
+        `Ligne ${ligne(T, h1.start)} : le titre est vide.`,
+        "Les balises sont bien écrites, mais il n’y a rien entre elles. Place ton texte entre `<h1>` et `</h1>`.",
+        [h1.start, h1.end]
+      );
+    }
+    // Texte resté collé au titre, sur la même ligne.
+    const freres = h1.parent.children;
+    const idx = freres.indexOf(h1);
+    const avant = freres[idx - 1];
+    const apres = freres[idx + 1];
+    if (avant && avant.type === "text" && avant.text.split("\n").pop().trim()) {
+      const morceau = avant.text.split("\n").pop().trim();
+      const [s, f] = plageTexte(avant);
+      return rate(
+        `Ligne ${ligne(T, h1.start)} : « ${extrait(morceau, 30)} » est resté avant le titre.`,
+        "Ce texte est en dehors de `<h1>`. Déplace `<h1>` tout au début du titre pour l’entourer en entier.",
+        [s, f]
+      );
+    }
+    if (apres && apres.type === "text" && apres.text.split("\n")[0].trim()) {
+      const morceau = apres.text.split("\n")[0].trim();
+      const [s, f] = plageTexte(apres);
+      return rate(
+        `Ligne ${ligne(T, h1.end)} : « ${extrait(morceau, 30)} » est resté après le titre.`,
+        "Ce texte est en dehors de `<h1>`. Déplace `</h1>` tout à la fin du titre.",
+        [s, f]
+      );
+    }
+    const premierTitre = titresDe(T)[0];
+    if (premierTitre !== h1) {
+      return rate(
+        `Ligne ${ligne(T, h1.start)} : le titre principal n’est pas en tête.`,
+        `« ${extrait(textOf(premierTitre), 30)} » (ligne ${ligne(T, premierTitre.start)}) est placé au-dessus. Remonte \`<h1>\` pour qu’il soit le premier titre de la page.`,
+        [h1.start, h1.end]
+      );
+    }
+    T.ctx.h1 = h1;
+    return null;
   }
 
-  function extrait(txt, max) {
-    var t = txt.replace(/\s+/g, " ").trim();
-    return t.length > max ? t.slice(0, max - 1) + "…" : t;
+  const estObjet = (e) => e.name === "h2" && normaliser(textOf(e)).includes("objet");
+  const estRegles = (e) => e.name === "h2" && normaliser(textOf(e)).includes("regle");
+
+  function titreSuivant(T, el) {
+    return titresDe(T).find((h) => h.start > el.start) || null;
+  }
+  function entre(T, el, nom) {
+    const borne = titreSuivant(T, el);
+    return T.elements.find((e) => e.name === nom && e.start > el.start && (!borne || e.start < borne.start)) || null;
   }
 
-  function echec(titre, corps, extra) {
-    return { ok: false, titre: titre, corps: corps, extra: extra || "" };
+  function verifierEtape2(T) {
+    const h1 = parNom(T, "h1")[0];
+    const objet = T.elements.find(estObjet);
+    if (!objet) {
+      const trouve = trouverTexte(T, "objet du site", (e) => e.name === "a") || trouverTexte(T, "objet", (e) => e.name === "a");
+      if (trouve) return messagePlacement(T, trouve, "Objet du site", "h2");
+      const autre = parNom(T, "h2").find((h) => !estRegles(h));
+      if (autre) {
+        return rate(
+          `Ligne ${ligne(T, autre.start)} : ce sous-titre ne présente pas le club.`,
+          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Objet du site ».`,
+          [autre.start, autre.end]
+        );
+      }
+      return rate(
+        "Il manque le sous-titre « Objet du site ».",
+        "Sous ton titre principal, écris « Objet du site » sur une nouvelle ligne et entoure-le de `<h2>` et `</h2>`.",
+        h1 ? [h1.end, h1.end] : null
+      );
+    }
+    const e = siErreur(T, objet);
+    if (e) return e;
+    if (h1 && objet.start < h1.start) {
+      return rate(
+        `Ligne ${ligne(T, objet.start)} : le sous-titre est au-dessus du titre principal.`,
+        "Déplace « Objet du site » sous la ligne `<h1>`.",
+        [objet.start, objet.end]
+      );
+    }
+    if (normaliser(textOf(objet)).split(" ").length > 6) {
+      return rate(
+        `Ligne ${ligne(T, objet.start)} : ta phrase est dans le sous-titre.`,
+        "Ferme le sous-titre avec `</h2>` juste après « Objet du site », puis mets ta phrase dans `<p>` et `</p>`.",
+        [objet.start, objet.end]
+      );
+    }
+    const p = entre(T, objet, "p");
+    if (!p) {
+      const borne = titreSuivant(T, objet);
+      const libre = textesLibres(T).find((t) => t.start >= objet.end && (!borne || t.start < borne.start));
+      if (libre) {
+        const [s, f] = plageTexte(libre);
+        return rate(
+          `Ligne ${ligne(T, s)} : ta phrase n’est dans aucune balise.`,
+          `« ${extrait(libre.text, 40)} » doit être entourée de \`<p>\` et \`</p>\`.`,
+          [s, f]
+        );
+      }
+      const ailleurs = parNom(T, "p")[0];
+      if (ailleurs && ailleurs.start < objet.start) {
+        return rate(
+          `Ligne ${ligne(T, ailleurs.start)} : ton paragraphe est au-dessus du sous-titre.`,
+          "Place la ligne `<p>` juste sous « Objet du site » : la phrase explique ce sous-titre.",
+          [ailleurs.start, ailleurs.end]
+        );
+      }
+      return rate(
+        "Il manque la phrase qui présente le club.",
+        "Sous « Objet du site », écris une phrase qui dit à quoi sert le site, entourée de `<p>` et `</p>`.",
+        [objet.end, objet.end]
+      );
+    }
+    const e2 = siErreur(T, p);
+    if (e2) return e2;
+    const texte = propre(textOf(p));
+    const L = ligne(T, p.start);
+    if (texte.split(" ").filter((m) => /[a-zà-ÿ]/i.test(m)).length < 4) {
+      return rate(
+        `Ligne ${L} : ton paragraphe est très court.`,
+        `« ${extrait(texte, 30) || "…"} » : écris une phrase complète qui explique à quoi sert le site.`,
+        [p.start, p.end]
+      );
+    }
+    if (!/soiree|jeu|partie|ludique/.test(normaliser(texte))) {
+      return rate(
+        `Ligne ${L} : ta phrase ne parle pas encore des soirées jeux.`,
+        "Explique, avec tes mots, que le site permet de consulter les soirées jeux du club.",
+        [p.start, p.end]
+      );
+    }
+    const phrases = texte.split(/[.!?…]+(?:\s+|$)/).filter((x) => /[a-zà-ÿ]/i.test(x));
+    if (phrases.length > 1) {
+      return rate(
+        `Ligne ${L} : ton paragraphe contient ${phrases.length} phrases.`,
+        "Ici, une seule phrase suffit. Garde la plus utile pour le visiteur.",
+        [p.start, p.end]
+      );
+    }
+    T.ctx.objet = objet;
+    T.ctx.p = p;
+    return null;
   }
 
-  // Analyse le code et renvoie un retour précis.
-  // Dans les messages, `…` est affiché comme du code.
-  function analyser(source) {
-    var code = source.trim();
-
-    if (!code) {
-      return echec(
-        "La zone de code est vide.",
-        "Écrivez le texte `" + TEXTE_DEPART + "`, puis entourez-le de balises. Le bouton « Recommencer » remet le texte de départ."
-      );
-    }
-
-    if (code.indexOf("<") === -1 && code.indexOf(">") === -1) {
-      return echec(
-        "Pas encore de balise.",
-        "Pour l’instant, c’est du texte simple. Ajoutez `<h1>` tout au début, avant le premier mot."
-      );
-    }
-
-    if (/<\s*\\/.test(code) || /\\\s*h1/i.test(code)) {
-      return echec(
-        "Mauvaise barre dans la fermeture.",
-        "La balise de fermeture utilise la barre oblique `/` (Maj + : sur un clavier AZERTY), pas la barre inverse `\\`. Écrivez `</h1>`."
-      );
-    }
-
-    // 1. Chevrons : chaque « < » doit avoir son « > », et inversement.
-    var ouvert = -1;
-    for (var i = 0; i < code.length; i++) {
-      var c = code.charAt(i);
-      if (c === "<") {
-        if (ouvert !== -1) {
-          return echec(
-            "Une balise n’est pas refermée par >.",
-            "Le morceau `" + extrait(code.slice(ouvert, i), 24) + "` commence par < mais ne se termine pas par >. Une balise s’écrit toujours entre < et >, comme `<h1>`."
-          );
-        }
-        ouvert = i;
-      } else if (c === ">") {
-        if (ouvert === -1) {
-          var avant = code.slice(Math.max(0, i - 4), i + 1);
-          return echec(
-            "Il manque un chevron <.",
-            "Le morceau `" + avant.trim() + "` se termine par > mais ne commence pas par <. Ajoutez < devant pour obtenir une balise complète."
-          );
-        }
-        ouvert = -1;
-      }
-    }
-    if (ouvert !== -1) {
-      return echec(
-        "Une balise n’est pas terminée.",
-        "Le morceau `" + extrait(code.slice(ouvert), 24) + "` commence par < mais il manque > à la fin."
-      );
-    }
-
-    // 2. Lecture des balises.
-    var balises = [];
-    var re = /<([^<>]*)>/g;
-    var m;
-    while ((m = re.exec(code)) !== null) {
-      balises.push({ brut: m[0], dedans: m[1], debut: m.index, fin: m.index + m[0].length });
-    }
-
-    var majuscules = false;
-    for (var b = 0; b < balises.length; b++) {
-      var bal = balises[b];
-      var dedans = bal.dedans;
-      var fermante = /^\s*\//.test(dedans);
-      var nom = dedans.replace(/^\s*\/?\s*/, "").replace(/\s+$/, "");
-
-      if (!nom) {
-        return echec(
-          "Une balise est vide.",
-          "La balise `" + bal.brut + "` ne contient pas de nom. Écrivez h1 entre les chevrons : `" + (fermante ? "</h1>" : "<h1>") + "`."
+  function verifierEtape3(T) {
+    const regles = T.elements.find(estRegles);
+    const objet = T.elements.find(estObjet);
+    if (!regles) {
+      const trouve = trouverTexte(T, "regles du club", (e) => e.name === "a" || e.name === "li" || e.name === "ul");
+      if (trouve) return messagePlacement(T, trouve, "Règles du club", "h2");
+      const autre = parNom(T, "h2").find((h) => h !== objet);
+      if (autre) {
+        return rate(
+          `Ligne ${ligne(T, autre.start)} : ce sous-titre n’annonce pas les règles.`,
+          `Ton \`<h2>\` dit « ${extrait(textOf(autre), 30)} ». Pour cette étape, il doit annoncer « Règles du club ».`,
+          [autre.start, autre.end]
         );
       }
-      if (/^h\s+1$/i.test(nom)) {
-        return echec(
-          "Un espace s’est glissé dans la balise.",
-          "Dans `" + bal.brut + "`, écrivez h1 d’un seul bloc, sans espace : `" + (fermante ? "</h1>" : "<h1>") + "`."
+      return rate(
+        "Il manque le sous-titre « Règles du club ».",
+        "Sous ta présentation, écris « Règles du club » sur une nouvelle ligne, entouré de `<h2>` et `</h2>`."
+      );
+    }
+    const e = siErreur(T, regles);
+    if (e) return e;
+    const repere = T.elements.find((x) => x.name === "p" && objet && x.start > objet.start) || objet;
+    if (repere && regles.start < repere.start) {
+      return rate(
+        `Ligne ${ligne(T, regles.start)} : les règles sont au-dessus de la présentation du club.`,
+        "Déplace « Règles du club » et sa liste sous ton paragraphe.",
+        [regles.start, regles.end]
+      );
+    }
+    const borne = titreSuivant(T, regles);
+    const liste =
+      T.elements.find((x) => (x.name === "ul" || x.name === "ol") && x.start > regles.start && (!borne || x.start < borne.start)) || null;
+    if (!liste) {
+      const lisSeuls = T.elements.filter((x) => x.name === "li" && !dans(x, "ul") && !dans(x, "ol"));
+      if (lisSeuls.length) {
+        const a = lisSeuls[0];
+        const b = lisSeuls[lisSeuls.length - 1];
+        return rate(
+          `Ligne ${ligne(T, a.start)} : tes règles ne sont dans aucune liste.`,
+          "Les `<li>` doivent être rangés dans une liste. Écris `<ul>` avant le premier `<li>` et `</ul>` après le dernier `</li>`.",
+          [a.start, b.end]
         );
       }
-      if (/^h[2-6]$/i.test(nom)) {
-        return echec(
-          "Ce n’est pas le bon niveau de titre.",
-          "`<" + nom.toLowerCase() + ">` sert pour un sous-titre. Le titre principal de la page s’écrit avec `<h1>` (le chiffre 1)."
+      const libre = textesLibres(T).find((t) => t.start >= regles.end && (!borne || t.start < borne.start));
+      if (libre) {
+        const [s, f] = plageTexte(libre);
+        return rate(
+          `Ligne ${ligne(T, s)} : tes règles ne sont pas encore en liste.`,
+          `« ${extrait(libre.text, 36)} » n’est dans aucune balise. Entoure chaque règle de \`<li>\` et \`</li>\`, puis toute la liste de \`<ul>\` et \`</ul>\`.`,
+          [s, f]
         );
       }
-      if (/^(titre|title|t1|h|head|header)$/i.test(nom)) {
-        return echec(
-          "Le nom de la balise n’est pas le bon.",
-          "Vous avez écrit `" + bal.brut + "`. Les balises HTML sont des abréviations en anglais : le titre principal s’écrit h1, pour « heading 1 »."
+      const avant = T.elements.find((x) => x.name === "ul");
+      if (avant) {
+        return rate(
+          `Ligne ${ligne(T, avant.start)} : ta liste est au-dessus de « Règles du club ».`,
+          "Déplace toute la liste, de `<ul>` à `</ul>`, juste sous le sous-titre.",
+          [avant.start, avant.end]
         );
       }
-      if (!/^h1$/i.test(nom)) {
-        return echec(
-          "Cette balise n’est pas celle attendue.",
-          "Vous avez écrit `" + bal.brut + "`. Pour cette mission, utilisez uniquement `<h1>` et `</h1>`."
+      return rate(
+        "Il manque la liste des règles.",
+        "Sous « Règles du club », écris au moins deux règles dans `<li>`, toutes entourées de `<ul>` et `</ul>`.",
+        [regles.end, regles.end]
+      );
+    }
+    if (liste.name === "ol") {
+      return rate(
+        `Ligne ${ligne(T, liste.start)} : \`<ol>\` crée une liste numérotée.`,
+        "Les règles du club n’ont pas d’ordre : utilise une liste à puces, `<ul>` et `</ul>`.",
+        [liste.start, liste.openEnd]
+      );
+    }
+    const e2 = siErreur(T, liste);
+    if (e2) return e2;
+    const lis = liste.children.filter((k) => k.type === "el" && k.name === "li");
+    const e3 = siErreur(T, ...lis);
+    if (e3) return e3;
+    const texteLibre = liste.children.find((k) => k.type === "text" && k.text.trim());
+    if (texteLibre) {
+      const [s, f] = plageTexte(texteLibre);
+      return rate(
+        `Ligne ${ligne(T, s)} : « ${extrait(texteLibre.text, 30)} » est dans la liste, mais hors de \`<li>\`.`,
+        "Dans une liste, chaque règle doit être entourée de `<li>` et `</li>`.",
+        [s, f]
+      );
+    }
+    const intrus = liste.children.find((k) => k.type === "el" && k.name !== "li");
+    if (intrus) {
+      return rate(
+        `Ligne ${ligne(T, intrus.start)} : \`${ouv(intrus.name)}\` n’a pas sa place directement dans \`<ul>\`.`,
+        "Une liste ne contient que des `<li>`. Remplace cette balise par `<li>`.",
+        [intrus.start, intrus.openEnd]
+      );
+    }
+    if (lis.length < 2) {
+      return rate(
+        `Ligne ${ligne(T, liste.start)} : ta liste ne contient ${lis.length ? "qu’une règle" : "aucune règle"}.`,
+        "Ajoute au moins deux règles, chacune sur sa ligne entre `<li>` et `</li>`.",
+        [liste.start, liste.end]
+      );
+    }
+    const vide = lis.find((li) => !textOf(li).trim());
+    if (vide) {
+      return rate(`Ligne ${ligne(T, vide.start)} : cette règle est vide.`, "Écris une règle entre `<li>` et `</li>`, ou retire cette ligne.", [vide.start, vide.end]);
+    }
+    T.ctx.regles = regles;
+    T.ctx.lis = lis;
+    return null;
+  }
+
+  function verifierEtape4(T) {
+    const regles = T.elements.find(estRegles);
+    if (!regles) return rate("Il manque le titre « Règles du club ».", "Termine d’abord l’étape 3 : le lien a besoin de ce titre comme destination.");
+    T.ctx.regles = regles;
+    const liens = parNom(T, "a");
+    const lien = liens.find((a) => a.attrs.href != null) || liens[0] || null;
+    const idTitre = regles.attrs.id;
+    const L = ligne(T, regles.start);
+
+    // La destination : l'identifiant du titre.
+    if (idTitre === undefined || idTitre === null || idTitre === "") {
+      const ailleurs = T.elements.find((x) => x !== regles && x.attrs.id && normaliser(x.attrs.id) === "regles");
+      if (ailleurs) {
+        return rate(
+          `Ligne ${ligne(T, ailleurs.start)} : \`id="${ailleurs.attrs.id}"\` est posé sur \`${ouv(ailleurs.name)}\`.`,
+          `Déplace-le dans la balise ouvrante du titre « Règles du club », ligne ${L} : \`<h2 id="regles">\`.`,
+          [ailleurs.start, ailleurs.openEnd]
         );
       }
-      if (dedans !== (fermante ? "/" : "") + nom) {
-        return echec(
-          "Un espace s’est glissé dans la balise.",
-          "Dans `" + bal.brut + "`, retirez les espaces : écrivez `" + (fermante ? "</h1>" : "<h1>") + "`, tout attaché."
+      if (lien && lien.attrs.href && lien.attrs.href.startsWith("#")) {
+        const cherche = lien.attrs.href.slice(1);
+        return rate(
+          `Ton lien cherche ${cherche}.`,
+          `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « Règles du club », ligne ${L}.`,
+          [regles.start, regles.openEnd]
         );
       }
-      if (nom !== "h1") majuscules = true;
-      bal.fermante = fermante;
-    }
-
-    // 3. Ouverture, fermeture, ordre.
-    var ouvrantes = balises.filter(function (x) { return !x.fermante; });
-    var fermantes = balises.filter(function (x) { return x.fermante; });
-
-    if (ouvrantes.length === 0) {
-      return echec(
-        "Il manque la balise d’ouverture.",
-        "La fermeture `</h1>` est là, mais pas l’ouverture. Ajoutez `<h1>` au tout début du texte."
+      if (idTitre === "" || idTitre === null) {
+        return rate(`Ligne ${L} : l’attribut \`id\` n’a pas de valeur.`, "Écris le nom entre guillemets : `<h2 id=\"regles\">`.", [regles.start, regles.openEnd]);
+      }
+      return rate(
+        `Ligne ${L} : le titre « Règles du club » n’a pas encore d’identifiant.`,
+        "Dans sa balise ouvrante, ajoute un espace puis `id=\"regles\"`, juste avant le `>` : `<h2 id=\"regles\">`.",
+        [regles.start, regles.openEnd]
       );
     }
-    if (fermantes.length === 0 && ouvrantes.length === 2) {
-      return echec(
-        "Les deux balises sont identiques.",
-        "Vous avez écrit deux fois `<h1>`. La seconde doit refermer le titre : ajoutez une barre oblique pour obtenir `</h1>`."
-      );
-    }
-    if (fermantes.length === 0) {
-      return echec(
-        "Le titre est ouvert mais jamais fermé.",
-        "Ajoutez `</h1>` à la fin du texte.",
-        "L’aperçu peut sembler correct, car le navigateur devine la suite. Mais sans fermeture, tout ce que vous écrirez ensuite fera aussi partie du titre."
-      );
-    }
-    if (ouvrantes.length > 1 || fermantes.length > 1) {
-      return echec(
-        "Il y a plusieurs titres principaux.",
-        "Une page n’a qu’un seul titre principal : gardez une seule paire `<h1>` … `</h1>`."
+    if (/\s/.test(idTitre)) {
+      return rate(
+        `Ligne ${L} : l’identifiant contient un espace.`,
+        `Un \`id\` est un seul mot : remplace \`id="${idTitre}"\` par \`id="${idTitre.trim().replace(/\s+/g, "-")}"\`.`,
+        [regles.start, regles.openEnd]
       );
     }
 
-    var ouv = ouvrantes[0];
-    var ferm = fermantes[0];
-    if (ferm.debut < ouv.debut) {
-      return echec(
-        "Les balises sont inversées.",
-        "La fermeture `</h1>` arrive avant l’ouverture `<h1>`. Placez `<h1>` au début et `</h1>` à la fin."
+    // Le lien.
+    if (!lien) {
+      const premierH2 = parNom(T, "h2")[0];
+      const libre = textesLibres(T).find((t) => normaliser(t.text).includes("regles") && (!premierH2 || t.start < premierH2.start));
+      if (libre) {
+        const [s, f] = plageTexte(libre);
+        return rate(
+          `Ligne ${ligne(T, s)} : « ${extrait(libre.text, 30)} » n’est pas encore un lien.`,
+          `Entoure ce texte de \`<a href="#${idTitre}">\` et \`</a>\`.`,
+          [s, f]
+        );
+      }
+      return rate(
+        "Il manque le lien du sommaire.",
+        `Tout en haut de ton code, écris \`<a href="#${idTitre}">Règles du club</a>\`.`,
+        [0, 0]
       );
     }
-
-    // 4. Contenu et texte resté dehors.
-    var contenu = code.slice(ouv.fin, ferm.debut);
-    var dehorsAvant = code.slice(0, ouv.debut).trim();
-    var dehorsApres = code.slice(ferm.fin).trim();
-
-    if (!contenu.trim()) {
-      return echec(
-        "Le titre est vide.",
-        "Les balises sont bien écrites, mais il n’y a rien entre elles. Placez votre texte entre `<h1>` et `</h1>`."
+    const e = siErreur(T, lien);
+    if (e) return e;
+    const LL = ligne(T, lien.start);
+    const href = lien.attrs.href;
+    if (href === undefined) {
+      return rate(
+        `Ligne ${LL} : ton lien n’a pas de destination.`,
+        `Dans la balise \`<a>\`, ajoute l’attribut \`href="#${idTitre}"\` : \`<a href="#${idTitre}">\`.`,
+        [lien.start, lien.openEnd]
       );
     }
-    if (dehorsAvant) {
-      return echec(
-        "Une partie du texte est restée avant le titre.",
-        "`" + extrait(dehorsAvant, 40) + "` se trouve avant `<h1>`. Déplacez `<h1>` tout au début pour que le titre entier soit entouré."
+    if (href === null || href.trim() === "" || href.trim() === "#") {
+      return rate(
+        `Ligne ${LL} : l’attribut \`href\` est vide.`,
+        `Écris la destination entre les guillemets : \`href="#${idTitre}"\`.`,
+        [lien.start, lien.openEnd]
       );
     }
-    if (dehorsApres) {
-      return echec(
-        "Une partie du texte est restée après le titre.",
-        "`" + extrait(dehorsApres, 40) + "` se trouve après `</h1>`. Déplacez `</h1>` tout à la fin."
+    const h = href.trim();
+    if (!h.startsWith("#")) {
+      if (normaliser(h) === normaliser(idTitre)) {
+        return rate(
+          `Ligne ${LL} : il manque # devant ${h}.`,
+          `Le # dit au navigateur de chercher dans la même page. Écris \`href="#${idTitre}"\`.`,
+          [lien.start, lien.openEnd]
+        );
+      }
+      return rate(
+        `Ligne ${LL} : ton lien mène vers une autre adresse, « ${extrait(h, 30)} ».`,
+        `Pour rejoindre un titre de cette page, écris \`href="#${idTitre}"\`.`,
+        [lien.start, lien.openEnd]
       );
     }
+    const cherche = h.slice(1);
+    if (cherche !== idTitre) {
+      let pourquoi = "Les deux mots doivent être identiques, lettre pour lettre.";
+      if (cherche.toLowerCase() === idTitre.toLowerCase()) pourquoi = "Les majuscules comptent : écris-les de la même façon dans les deux.";
+      else if (normaliser(cherche) === normaliser(idTitre)) pourquoi = "Les accents comptent : écris le mot de la même façon dans les deux, de préférence sans accent.";
+      else if (cherche.replace(/\s/g, "") === idTitre) pourquoi = "Retire l’espace après le #.";
+      const autre = T.elements.find((x) => x.attrs.id === cherche);
+      if (!autre) {
+        return rate(
+          `Ton lien cherche ${cherche}, mais le titre s’appelle ${idTitre}.`,
+          `Ligne ${LL}, \`href="${href}"\` ; ligne ${L}, \`id="${idTitre}"\`. ${pourquoi}`,
+          [lien.start, lien.openEnd]
+        );
+      }
+    }
 
-    // 5. Réussi.
-    var titre = contenu.replace(/\s+/g, " ").trim();
-    var conseil = majuscules
-      ? "Le navigateur accepte les majuscules, mais l’habitude est d’écrire les balises en minuscules : `<h1>`."
-      : "";
+    // Vérification réelle : on demande au navigateur où mène le lien.
+    const doc = new DOMParser().parseFromString(T.src, "text/html");
+    const lienDom = Array.from(doc.querySelectorAll("a[href]")).find((a) => a.getAttribute("href") === href);
+    let cible = null;
+    try {
+      cible = doc.getElementById(decodeURIComponent(cherche));
+    } catch (_) {
+      cible = doc.getElementById(cherche);
+    }
+    if (!lienDom || !cible) {
+      return rate(
+        `Ton lien cherche ${cherche}.`,
+        `Ajoute \`id="${cherche}"\` au titre qu’il doit rejoindre : la balise \`<h2>\` de « Règles du club », ligne ${L}.`,
+        [regles.start, regles.openEnd]
+      );
+    }
+    if (!(cible.tagName === "H2" && normaliser(cible.textContent).includes("regle"))) {
+      const doublon = T.elements.find((x) => x.attrs.id === cherche);
+      const Ld = doublon ? ligne(T, doublon.start) : "?";
+      return rate(
+        `Ton lien mène à « ${extrait(cible.textContent, 30)} », pas aux règles.`,
+        `Le navigateur s’arrête à la première balise qui porte \`id="${cherche}"\` : \`${ouv(cible.tagName.toLowerCase())}\`, ligne ${Ld}. Un identifiant doit être unique : garde-le seulement sur le titre « Règles du club ».`,
+        doublon ? [doublon.start, doublon.openEnd] : null
+      );
+    }
+    if (!textOf(lien).trim()) {
+      return rate(
+        `Ligne ${LL} : ton lien n’a pas de texte.`,
+        `Sans texte, le visiteur ne voit rien sur quoi cliquer. Écris « Règles du club » entre \`<a href="${href}">\` et \`</a>\`.`,
+        [lien.start, lien.end]
+      );
+    }
+    const premierH2 = parNom(T, "h2")[0];
+    if (premierH2 && lien.start > premierH2.start) {
+      return rate(
+        `Ligne ${LL} : ton lien est placé trop bas.`,
+        `Un sommaire se place en haut du document. Remonte la ligne \`<a href="${href}">\` au-dessus de « ${extrait(textOf(premierH2), 24)} », par exemple tout en haut.`,
+        [lien.start, lien.end]
+      );
+    }
+    T.ctx.cible = cherche;
+    return null;
+  }
 
-    if (normaliser(titre) === normaliser(TEXTE_DEPART)) {
+  const VERIFS = [verifierEtape1, verifierEtape2, verifierEtape3, verifierEtape4];
+
+  // Vérification complète au clic : tout ce qui précède l'étape compte aussi.
+  function verifier(src, etape) {
+    const T = analyser(src);
+    if (T.erreurs.length) {
+      const e = T.erreurs.slice().sort((a, b) => a.start - b.start)[0];
+      return { res: messageSyntaxe(T, e), T };
+    }
+    for (let k = 0; k <= etape; k++) {
+      const r = VERIFS[k](T);
+      if (r) {
+        if (k < etape) r.avant = k;
+        return { res: r, T };
+      }
+    }
+    const reste = T.elements.find((el) => el.err);
+    if (reste) return { res: messageElement(T, reste), T };
+    const libre = textesLibres(T)[0];
+    if (libre) {
+      const [s, f] = plageTexte(libre);
       return {
-        ok: true,
-        titre: "Bravo, c’est le titre principal de vos CGU.",
-        corps: "`<h1>` ouvre le titre et `</h1>` le referme. Le navigateur affiche maintenant « " + titre + " » en grand et en gras, en haut de la page du club.",
-        extra: conseil
+        res: rate(
+          `Ligne ${ligne(T, s)} : « ${extrait(libre.text, 30)} » n’est dans aucune balise.`,
+          "Le navigateur l’affiche sans savoir ce que c’est. Entoure-le de la balise qui convient, par exemple `<p>` et `</p>` pour une phrase.",
+          [s, f]
+        ),
+        T,
       };
     }
-    return {
-      ok: true,
-      titre: "Bravo, votre titre principal est bien codé.",
-      corps: "« " + extrait(titre, 60) + " » est entouré par `<h1>` et `</h1>`. Pour des CGU, le titre habituel reste « " + TEXTE_DEPART + " ».",
-      extra: conseil
-    };
+    const bravo = ETAPES[etape].bravo(T);
+    const conseil = T.elements.some((el) => el.majuscules)
+      ? "Le navigateur accepte les balises en majuscules, mais l’habitude est de les écrire en minuscules."
+      : "";
+    return { res: { ok: true, titre: bravo.titre, corps: bravo.corps, extra: conseil }, T };
+  }
+
+  // Progression : chaque étape est jugée sur le code tel qu'il est maintenant.
+  function etatsReels(src) {
+    const T = analyser(src);
+    return VERIFS.map((f) => f(T) === null);
+  }
+
+  /* =========================================================
+     5. État, sauvegarde et affichage
+     ========================================================= */
+
+  const $ = (id) => document.getElementById(id);
+  const editeur = $("editeur");
+  const apercu = $("apercu");
+  const apercuEtat = $("apercu-etat");
+  const retour = $("retour");
+  const indice = $("indice");
+  const btnIndice = $("btn-hint");
+
+  const etatInitial = () => ({ code: TEXTE_DEPART, active: 0, atteinte: 0, validees: [false, false, false, false], indices: [0, 0, 0, 0] });
+  let etat = etatInitial();
+  let reussites = [false, false, false, false];
+
+  function charger() {
+    try {
+      const brut = localStorage.getItem(CLE_STOCKAGE);
+      if (!brut) return;
+      const s = JSON.parse(brut);
+      if (typeof s.code === "string") etat = Object.assign(etatInitial(), s);
+    } catch (_) {
+      /* stockage indisponible : on garde l'état de départ */
+    }
+  }
+  function sauver() {
+    try {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+    } catch (_) {
+      /* navigation privée stricte : la saisie reste en mémoire le temps de la visite */
+    }
   }
 
   // Écrit un texte en transformant les passages `entre accents graves` en <code>.
   function remplir(el, txt) {
     el.textContent = "";
-    var morceaux = txt.split("`");
-    for (var i = 0; i < morceaux.length; i++) {
-      if (!morceaux[i]) continue;
-      if (i % 2 === 1) {
-        var c = document.createElement("code");
-        c.textContent = morceaux[i];
-        el.appendChild(c);
-      } else {
-        el.appendChild(document.createTextNode(morceaux[i]));
-      }
-    }
+    String(txt).split("`").forEach((morceau, i) => {
+      if (!morceau) return;
+      if (i % 2) {
+        const k = document.createElement("code");
+        k.textContent = morceau;
+        el.appendChild(k);
+      } else el.appendChild(document.createTextNode(morceau));
+    });
   }
+
+  function statut(i) {
+    if (etat.validees[i]) return reussites[i] ? "validee" : "a-revoir";
+    if (i > etat.atteinte) return "a-venir";
+    return i === etat.active ? "en-cours" : "a-faire";
+  }
+  const LIBELLES = { validee: "validée", "a-revoir": "à revoir", "a-venir": "à venir", "en-cours": "en cours", "a-faire": "à faire" };
+
+  function afficherEtapes() {
+    const ol = $("etapes");
+    ol.textContent = "";
+    ETAPES.forEach((e, i) => {
+      const s = statut(i);
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "step step-" + s + (i === etat.active ? " is-active" : "");
+      b.disabled = s === "a-venir";
+      if (i === etat.active) b.setAttribute("aria-current", "step");
+      b.innerHTML =
+        `<span class="step-num" aria-hidden="true">${s === "validee" ? "✓" : s === "a-revoir" ? "!" : i + 1}</span>` +
+        `<span class="step-text"><span class="step-name"><span class="sr-only">Étape ${i + 1} : </span>${e.court}</span>` +
+        `<span class="step-state">${LIBELLES[s]}</span></span>`;
+      b.addEventListener("click", () => ouvrirEtape(i, true));
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+    const n = ETAPES.filter((_, i) => statut(i) === "validee").length;
+    const revoir = ETAPES.filter((_, i) => statut(i) === "a-revoir").length;
+    $("progression").textContent =
+      `${n} étape${n > 1 ? "s" : ""} validée${n > 1 ? "s" : ""} sur 4` + (revoir ? `, ${revoir} à revoir` : "");
+  }
+
+  function afficherConsigne() {
+    const e = ETAPES[etat.active];
+    $("etape-titre").textContent = e.titre;
+    $("etape-notion").innerHTML = e.notion;
+    $("etape-consigne").innerHTML = e.consigne.map((x) => `<li>${x}</li>`).join("");
+    $("etape-exemple").innerHTML = e.exemple();
+
+    const m = $("etape-matiere");
+    if (e.matiere) {
+      const ou = e.matiere.ou === "debut" ? "au début de mon code" : "à la fin de mon code";
+      m.hidden = false;
+      m.innerHTML =
+        `<p class="matiere-titre">Texte à reprendre</p>` +
+        `<pre class="matiere-texte">${echapper(e.matiere.lignes.join("\n"))}</pre>` +
+        `<p class="matiere-note">${e.matiere.note}</p>` +
+        `<button type="button" class="btn btn-small" id="btn-matiere">Ajouter ce texte ${ou}</button>`;
+      $("btn-matiere").addEventListener("click", () => insererMatiere(e.matiere));
+    } else {
+      m.hidden = true;
+      m.textContent = "";
+    }
+    afficherIndice();
+  }
+
+  function insererMatiere(mat) {
+    const bloc = mat.lignes.join("\n");
+    const v = editeur.value;
+    let debut;
+    if (mat.ou === "debut") {
+      editeur.value = bloc + (v.trim() ? "\n\n" + v.replace(/^\s+/, "") : "");
+      debut = 0;
+    } else {
+      const base = v.replace(/\s+$/, "");
+      editeur.value = base + (base ? "\n\n" : "") + bloc;
+      debut = editeur.value.length - bloc.length;
+    }
+    editeur.focus();
+    editeur.setSelectionRange(debut, debut + bloc.length);
+    surSaisie();
+  }
+
+  function ouvrirEtape(i, parClic) {
+    if (i > etat.atteinte) return;
+    etat.active = i;
+    sauver();
+    if (parClic) retour.hidden = true;
+    afficherConsigne();
+    afficherEtapes();
+  }
+
+  /* ---------- Aperçu ---------- */
+
+  const STYLE_APERCU = [
+    "html{font-family:Georgia,'Times New Roman',serif;color:#222;background:#fff;scroll-padding-top:12px}",
+    "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
+    "body{margin:0;padding:1rem 1.4rem 1.4rem;line-height:1.5;font-size:17px}",
+    ".club{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid #e3e3e3;font:600 13px/1.2 system-ui,sans-serif;color:#555}",
+    ".club span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2b4a8b;color:#fff;font-size:13px}",
+    ".club em{margin-left:auto;font-weight:400;color:#9a9a9a}",
+    "h1{font-size:1.9em;line-height:1.15;margin:.3em 0 .5em}",
+    "h2{font-size:1.3em;line-height:1.2;margin:1.2em 0 .4em}",
+    "p{margin:.4em 0}",
+    "ul{margin:.4em 0;padding-left:1.4em}",
+    "a{color:#1f3fbf}",
+    ":target{background:#ffe45c;outline:6px solid #ffe45c;border-radius:2px}",
+    ".suite{margin-top:1.4rem}",
+    ".suite i{display:block;height:9px;margin:9px 0;border-radius:5px;background:#efefef}",
+  ].join("");
+
+  function construireApercu(code) {
+    return (
+      '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><base href="about:srcdoc">' +
+      "<style>" + STYLE_APERCU + "</style></head><body>" +
+      '<p class="club"><span aria-hidden="true">⚃</span>Club des Dés du Jeudi<em>Exemple pédagogique de CGU</em></p>' +
+      code +
+      '<div class="suite" aria-hidden="true"><i style="width:92%"></i><i style="width:84%"></i><i style="width:60%"></i></div>' +
+      "</body></html>"
+    );
+  }
+
+  // Ce que le navigateur comprend du code, dit en mots simples.
+  function decrire(code) {
+    const doc = new DOMParser().parseFromString(code, "text/html");
+    const b = doc.body;
+    const n = (sel) => b.querySelectorAll(sel).length;
+    const pluriel = (k, un, plusieurs) => `${k} ${k > 1 ? plusieurs : un}`;
+    const morceaux = [];
+    if (n("h1")) morceaux.push(pluriel(n("h1"), "titre principal", "titres principaux"));
+    if (n("h2")) morceaux.push(pluriel(n("h2"), "sous-titre", "sous-titres"));
+    if (n("p")) morceaux.push(pluriel(n("p"), "paragraphe", "paragraphes"));
+    b.querySelectorAll("ul").forEach((ul) => morceaux.push(`une liste de ${pluriel(ul.querySelectorAll("li").length, "puce", "puces")}`));
+    if (n("a")) morceaux.push(pluriel(n("a"), "lien", "liens"));
+
+    let phrase;
+    if (!b.textContent.trim() && !b.children.length) phrase = "La page est vide pour l’instant.";
+    else if (!morceaux.length) phrase = "Le navigateur voit du texte simple, sans balise.";
+    else phrase = "Le navigateur voit : " + morceaux.join(", ") + ".";
+
+    const lien = b.querySelector('a[href^="#"]');
+    if (lien) {
+      const cherche = lien.getAttribute("href").slice(1);
+      const cible = cherche ? doc.getElementById(cherche) : null;
+      phrase += cible
+        ? ` Le lien mène à « ${extrait(cible.textContent, 30)} ».`
+        : ` Le lien cherche « ${cherche} », mais aucune balise ne porte id="${cherche}".`;
+    }
+    return phrase;
+  }
+
+  /* ---------- Saisie ---------- */
+
+  // La zone de code grandit avec le texte, pour que tout reste visible.
+  function ajusterHauteur() {
+    editeur.style.height = "auto";
+    editeur.style.height = editeur.scrollHeight + 4 + "px";
+  }
+
+  let minuteur = null;
+  function surSaisie() {
+    etat.code = editeur.value;
+    ajusterHauteur();
+    apercu.srcdoc = construireApercu(etat.code);
+    retour.hidden = true;
+    clearTimeout(minuteur);
+    minuteur = setTimeout(actualiser, 150);
+  }
+
+  function actualiser() {
+    reussites = etatsReels(etat.code);
+    apercuEtat.textContent = decrire(etat.code);
+    sauver();
+    afficherEtapes();
+  }
+
+  /* ---------- Retour de vérification ---------- */
 
   function afficherRetour(res) {
     retour.hidden = false;
     retour.className = "feedback " + (res.ok ? "is-ok" : "is-error");
     retour.textContent = "";
 
-    var t = document.createElement("p");
+    if (res.avant !== undefined) {
+      const k = document.createElement("p");
+      k.className = "feedback-step";
+      k.textContent = `Ce point concerne l’étape ${res.avant + 1}, « ${ETAPES[res.avant].court.toLowerCase()} ».`;
+      retour.appendChild(k);
+    }
+    const t = document.createElement("p");
     t.className = "feedback-title";
-    t.textContent = res.titre;
-    var corps = document.createElement("p");
+    remplir(t, res.titre);
+    const corps = document.createElement("p");
     corps.className = "feedback-body";
     remplir(corps, res.corps);
-    retour.appendChild(t);
-    retour.appendChild(corps);
+    retour.append(t, corps);
 
     if (res.extra) {
-      var x = document.createElement("p");
+      const x = document.createElement("p");
       x.className = "feedback-extra";
       remplir(x, res.extra);
       retour.appendChild(x);
     }
 
-    // Petite animation pour montrer qu'un nouveau retour est arrivé.
+    if (!res.ok && res.plage) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "link-btn feedback-link";
+      b.textContent = "Montrer l’endroit dans mon code";
+      b.addEventListener("click", () => {
+        editeur.focus();
+        editeur.setSelectionRange(res.plage[0], Math.max(res.plage[0], res.plage[1]));
+      });
+      retour.appendChild(b);
+    }
+
+    if (res.suite !== undefined) {
+      const a = document.createElement("a");
+      a.href = "#consigne";
+      a.className = "feedback-next";
+      a.textContent = `Lire la consigne de l’étape ${res.suite + 1} : ${ETAPES[res.suite].titre.toLowerCase()}`;
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const cible = $("consigne");
+        cible.scrollIntoView({ block: "start" });
+        cible.focus({ preventScroll: true });
+      });
+      retour.appendChild(a);
+    }
+
+    retour.classList.remove("is-fresh");
     void retour.offsetWidth;
     retour.classList.add("is-fresh");
   }
 
-  /* ---------- Indices progressifs ---------- */
-
-  var INDICES = [
-    "Le titre principal se code avec la balise `h1`. Regardez la figure 1 : combien de balises entourent « Mon carnet de jeux », et où sont-elles placées ?",
-    "Placez `<h1>` juste avant le mot « Conditions ». La deuxième balise va tout à la fin, après « utilisation » : c’est la même, avec une barre oblique en plus.",
-    "Votre code doit avoir cette forme : `<h1>` puis votre texte puis `</h1>`, sans espace dans les balises. Il ne vous reste qu’à les taper autour du texte."
-  ];
-  var niveauIndice = 0;
-
-  function montrerIndice() {
-    if (niveauIndice < INDICES.length) niveauIndice++;
-    indice.hidden = false;
-    indiceNum.textContent = "Indice " + niveauIndice + " sur " + INDICES.length;
-    remplir(indiceTexte, INDICES[niveauIndice - 1]);
-    if (niveauIndice >= INDICES.length) {
-      btnIndice.textContent = "Revoir le dernier indice";
-    } else {
-      btnIndice.textContent = "Voir un autre indice";
+  function surVerification() {
+    clearTimeout(minuteur);
+    actualiser();
+    const k = etat.active;
+    const { res } = verifier(editeur.value, k);
+    if (res.ok) {
+      etat.validees[k] = true;
+      // Les étapes précédentes, vérifiées au passage, sont validées aussi.
+      for (let i = 0; i < k; i++) etat.validees[i] = true;
+      if (k < ETAPES.length - 1) {
+        etat.atteinte = Math.max(etat.atteinte, k + 1);
+        res.suite = k + 1;
+        etat.active = k + 1;
+        afficherConsigne();
+      }
+      sauver();
     }
+    afficherEtapes();
+    afficherRetour(res);
   }
+
+  /* ---------- Indices ---------- */
+
+  function afficherIndice() {
+    const i = etat.active;
+    const niveau = etat.indices[i] || 0;
+    const liste = ETAPES[i].indices;
+    btnIndice.textContent = niveau === 0 ? "Voir un indice" : niveau < liste.length ? "Voir un autre indice" : "Revoir le dernier indice";
+    if (!niveau) {
+      indice.hidden = true;
+      return;
+    }
+    indice.hidden = false;
+    $("indice-num").textContent = `Indice ${niveau} sur ${liste.length}`;
+    remplir($("indice-texte"), liste[niveau - 1]);
+  }
+
+  btnIndice.addEventListener("click", () => {
+    const i = etat.active;
+    etat.indices[i] = Math.min((etat.indices[i] || 0) + 1, ETAPES[i].indices.length);
+    sauver();
+    afficherIndice();
+  });
 
   /* ---------- Branchements ---------- */
 
-  editeur.addEventListener("input", function () {
-    mettreAJourApercu();
-    // Un ancien retour ne correspond plus au code : on le retire.
-    if (!retour.hidden) {
-      retour.hidden = true;
-    }
-  });
-
-  btnVerifier.addEventListener("click", function () {
-    afficherRetour(analyser(editeur.value));
-  });
-
-  btnIndice.addEventListener("click", montrerIndice);
-
-  btnReset.addEventListener("click", function () {
-    editeur.value = TEXTE_DEPART;
+  editeur.addEventListener("input", surSaisie);
+  $("btn-check").addEventListener("click", surVerification);
+  $("btn-reset").addEventListener("click", () => {
+    if (!window.confirm("Effacer tout ton code et reprendre l’atelier à l’étape 1 ?")) return;
+    etat = etatInitial();
+    editeur.value = etat.code;
     retour.hidden = true;
-    mettreAJourApercu();
+    sauver();
+    afficherConsigne();
+    surSaisie();
     editeur.focus();
   });
 
-  mettreAJourApercu();
+  charger();
+  editeur.value = etat.code;
+  ajusterHauteur();
+  apercu.srcdoc = construireApercu(etat.code);
+  reussites = etatsReels(etat.code);
+  apercuEtat.textContent = decrire(etat.code);
+  afficherConsigne();
+  afficherEtapes();
 
-  // Exposé pour les tests manuels dans la console.
-  window.__analyserCGU = analyser;
+  // Pour les tests : window.__atelier.verifier(code, etape) avec etape de 0 à 3.
+  window.__atelier = { verifier: (code, k) => verifier(code, k).res, etats: etatsReels };
 })();

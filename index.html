@@ -15,63 +15,36 @@
   <header class="masthead">
     <div class="masthead-inner">
       <p class="site-title">Coder ses premières CGU en HTML</p>
-      <p class="chapter"><span class="chapter-num">Mission 1</span> Le titre principal</p>
+      <p class="progress" id="progression" aria-live="polite">0 étape validée sur 4</p>
     </div>
   </header>
 
   <main class="manual">
-    <section class="brief" aria-labelledby="mission-titre">
-      <div class="brief-text">
-        <h1 id="mission-titre">Donnez un titre à vos CGU</h1>
-        <p class="lead">
-          En HTML, on entoure un texte de <strong>balises</strong> pour dire au navigateur ce qu’il est.
-          La balise <code class="tag">&lt;h1&gt;</code> veut dire «&nbsp;titre principal&nbsp;».
-        </p>
-        <ol class="steps">
-          <li>Tapez <code class="tag">&lt;h1&gt;</code> juste avant le texte.</li>
-          <li>Tapez <code class="tag">&lt;/h1&gt;</code> juste après.</li>
-          <li>Cliquez sur «&nbsp;Vérifier mon code&nbsp;».</li>
-        </ol>
-      </div>
+    <nav class="stepper" aria-label="Étapes de l’atelier">
+      <ol id="etapes"></ol>
+    </nav>
 
-      <figure class="anatomy" aria-labelledby="fig1-legende">
-        <p class="anatomy-kicker">Exemple</p>
-        <div class="anatomy-line">
-          <span class="seg seg-open">
-            <code>&lt;h1&gt;</code>
-            <span class="brace" aria-hidden="true"></span>
-            <span class="seg-label">ouvre</span>
-          </span>
-          <span class="seg seg-content">
-            <code>Mon carnet de jeux</code>
-            <span class="brace" aria-hidden="true"></span>
-            <span class="seg-label">le contenu</span>
-          </span>
-          <span class="seg seg-close">
-            <code>&lt;<mark class="slash">/</mark>h1&gt;</code>
-            <span class="brace" aria-hidden="true"></span>
-            <span class="seg-label">ferme</span>
-          </span>
-        </div>
-        <p class="anatomy-render" aria-hidden="true">Mon carnet de jeux</p>
-        <figcaption id="fig1-legende">
-          <span class="fig-num">Fig. 1.</span>
-          La balise s’ouvre, entoure le contenu, puis se referme. La fermeture
-          contient une barre oblique <code class="tag">/</code>.
-        </figcaption>
-      </figure>
+    <section class="brief" id="consigne" aria-labelledby="etape-titre" tabindex="-1">
+      <div class="brief-text">
+        <h1 id="etape-titre"></h1>
+        <p class="lead" id="etape-notion"></p>
+        <ol class="steps" id="etape-consigne"></ol>
+        <div class="matiere" id="etape-matiere" hidden></div>
+      </div>
+      <div id="etape-exemple"></div>
     </section>
 
     <section class="bench" aria-label="Atelier">
       <div class="pane pane-code">
         <div class="pane-tab">
-          <label for="editeur">Votre code</label>
-          <button type="button" class="link-btn" id="btn-reset">Recommencer</button>
+          <label for="editeur">Ton code</label>
+          <button type="button" class="link-btn" id="btn-reset">Tout effacer</button>
         </div>
         <textarea id="editeur" class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-          aria-describedby="editeur-aide">Conditions générales d’utilisation</textarea>
+          aria-describedby="editeur-aide"></textarea>
         <p class="pane-foot" id="editeur-aide">
-          Sur un clavier AZERTY, <kbd>&lt;</kbd> est à gauche du W, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
+          Ce code est le même à toutes les étapes, et il reste enregistré dans ce navigateur.
+          Sur un clavier AZERTY, <kbd>&gt;</kbd> s’obtient avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>&lt;</kbd>
           et <kbd>/</kbd> avec <kbd>Maj</kbd>&nbsp;+&nbsp;<kbd>:</kbd>.
         </p>
       </div>
@@ -80,8 +53,8 @@
         <div class="pane-tab">
           <span class="pane-label" id="apercu-titre">Ce qu’affiche le navigateur</span>
         </div>
-        <iframe id="apercu" class="preview" title="Aperçu de votre page" sandbox="" aria-labelledby="apercu-titre"></iframe>
-        <p class="pane-foot" id="apercu-etat" aria-live="polite">Le navigateur voit du texte simple, sans balise.</p>
+        <iframe id="apercu" class="preview" title="Aperçu de ta page" sandbox="" aria-labelledby="apercu-titre"></iframe>
+        <p class="pane-foot" id="apercu-etat" aria-live="polite"></p>
       </div>
 
       <div class="actions">
