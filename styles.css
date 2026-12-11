@@ -212,6 +212,15 @@ code, kbd, textarea { font-family: var(--code); }
 .message-auteur { font-size: var(--fs-small); font-weight: 700; color: var(--encre-douce); }
 .message-quand { font-weight: 400; }
 .message-texte { line-height: 1.5; }
+.piece-jointe { margin-top: 0.35rem; font-size: var(--fs-small); color: var(--encre-douce); }
+.pj-nom {
+  font-family: var(--code);
+  color: var(--encre);
+  padding: 0 0.35rem;
+  margin-right: 0.3rem;
+  border: 1px dashed var(--encre-douce);
+  border-radius: 3px;
+}
 .mission {
   margin-top: 1rem;
   padding: 0.6rem 0.85rem;
@@ -777,6 +786,9 @@ kbd {
   .masthead-inner { padding: 0.75rem 1rem; }
 
   .ticket { padding: 0.9rem 1rem 1rem; }
+  .ticket h1 { font-size: 1.5rem; margin-top: 0.4rem; }
+  .ticket-fil { gap: 0.4rem; }
+  .message-texte { line-height: 1.4; }
   .ticket-statut { margin-bottom: 0.6rem; }
   .mission { margin-top: 0.8rem; }
 
