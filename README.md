@@ -68,6 +68,9 @@ puis cassée passe « à revoir ».
 - Quand les quatre exercices sont réussis, « Télécharger ma page de CGU » produit `cgu.html` :
   un document autonome (doctype, `lang="fr"`, UTF-8, titre d’onglet, styles intégrés) qui
   ne contient que la page de CGU de l’élève et la mention « Exemple pédagogique de CGU ».
+  En bas du fichier, et seulement là, un `<footer>` ajoute un petit mot de bonne continuation.
+  Il est écrit au moment de construire le fichier : il n’entre ni dans le brouillon, ni dans
+  l’aperçu, et n’apparaît qu’une fois, quel que soit le nombre de téléchargements.
 
 ## Fichiers
 

@@ -1531,11 +1531,30 @@
     a:hover { text-decoration-thickness: 2px; }
     a:focus-visible { outline: 3px solid #1f3fbf; outline-offset: 3px; border-radius: 2px; }
     :target { background: #ffe45c; box-shadow: 0 0 0 0.3em #ffe45c; border-top-color: transparent; }
-    @media (max-width: 30rem) { body { padding: 1.5rem 1rem 2rem; } h1 { font-size: 1.7rem; } }
+    .mot {
+      max-width: 36rem;
+      margin: 3.5rem auto 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e4ddd0;
+    }
+    .mot p { margin: 0; }
+    .mot-depart { font-size: 1.125rem; }
+    .mot .mot-ps {
+      margin-top: 0.6rem;
+      padding-left: 1.5rem;
+      font-style: italic;
+      font-size: 1rem;
+      color: #5c554a;
+    }
+    @media (max-width: 30rem) { body { padding: 1.5rem 1rem 2rem; } h1 { font-size: 1.7rem; } .mot { margin-top: 2.5rem; } .mot .mot-ps { padding-left: 1rem; } }
     @media print { body { padding: 0; background: #fff; } }`;
 
-  // Construit un document HTML complet et autonome : la page de CGU de l'élève
-  // et sa mention pédagogique, rien d'autre.
+  // Petit mot réservé au fichier livré : il n'apparaît ni dans l'atelier ni dans
+  // le brouillon. Il est ajouté ici, à chaque construction, donc une seule fois.
+  const MOT_DE_FIN = ["Bonne continuation pour la suite !", "P.-S. Espérons que tu n'es pas d'HTML à faire chez hellowork !"];
+
+  // Construit un document HTML complet et autonome : la page de CGU de l'élève,
+  // sa mention pédagogique, puis le petit mot de fin.
   function genererPage(code) {
     const net = nettoyer(code);
     const h1 = net.corps.querySelector("h1");
@@ -1555,6 +1574,10 @@
     <p class="mention">Exemple pédagogique de CGU</p>
     ${contenu}
   </main>
+  <footer class="mot">
+    <p class="mot-depart">${echapper(MOT_DE_FIN[0])}</p>
+    <p class="mot-ps">${echapper(MOT_DE_FIN[1])}</p>
+  </footer>
 </body>
 </html>
 `;
